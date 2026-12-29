@@ -48,6 +48,7 @@ Three.js 0.160.0 y addons llegan por import map desde cdn.jsdelivr.net.
 ## Reglas
 - Escudos: se usan los de Saprissa y Cartaginés (`escudos/`). El dueño del proyecto indicó el 28 de diciembre de 2026 que tiene permiso de UNAFUT. No agregar otros logos sin permiso.
 - Mantener el aviso de prototipo no oficial mientras el club no lo haga suyo.
+- Tomas de dron de TikTok (@david1920_, @javileivas, @dariasfpv, @culturasaprissa y un canal de YouTube): solo sirvieron de referencia. No incluir esos videos ni cuadros de ellos sin permiso de sus autores.
 - El estadio tiene que verse como el real: no agregar elementos, rótulos ni textos que no salgan en fotos. La publicidad de patrocinadores se deja en liso.
 - El boleto debe decir MUESTRA y no llevar código de barras ni QR.
 - No pedir datos de pago: la compra se hace en la boletería oficial.
