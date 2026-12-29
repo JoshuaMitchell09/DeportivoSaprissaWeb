@@ -76,6 +76,7 @@
   .cv-barra{position:absolute;inset:0 0 auto;height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;background:#1a040c;z-index:3;transform:translateY(-100%);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
   .cv.dentro .cv-barra,.cv.lento .cv-barra{transform:none}
   .cv-barra button,.cv-barra a{font:600 15px/1 inherit;font-family:inherit;color:#fff;background:none;border:0;min-height:44px;padding:0 14px;border-radius:22px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;text-decoration:none;white-space:nowrap}
+    .cv-barra [hidden]{display:none}.cv-son{margin-left:auto}@media(max-width:520px){.cv-son span{display:none}.cv-barra button,.cv-barra a{padding:0 11px;font-size:14px}}
   .cv-barra a{background:rgba(255,255,255,.12);min-height:38px;overflow:hidden;text-overflow:ellipsis}.cv-barra a.ya{background:#ffc21a;color:#23141b}
   .cv-barra :focus-visible{outline:3px solid #ffc21a;outline-offset:2px}
   @media(prefers-reduced-motion:reduce){.cv,.cv *{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}`;
@@ -136,24 +137,75 @@
       w.postMessage({ c: o }, [o]); return { sal: () => w.postMessage({ f: 'sal' }), para() { w.postMessage({ f: 'para' }); setTimeout(() => w.terminate(), 300); c.remove() } }
     } catch (e) { let d = c; try { c.getContext('webgl') } catch (_) { d = document.createElement('canvas'); d.width = c.width; d.height = c.height; c.replaceWith(d) } const m = motor(FRAG); m.arranca(d, () => { }); return { sal: m.sal, para() { m.para(); d.remove() } } }
   }
-  /* Sonido generado: retumbo del túnel y rugido al salir. Solo si la página lo pide. */
-  function sonido() {
+  /* Música original, tocada en el momento (sin archivos ni derechos de terceros): tensión en el túnel, golpe al salir y tema con tambores, metales y cuerdas.
+     Recibe un AudioContext, o uno sin conexión para probarla. */
+  function partitura(a, sale) {
+    const VOL = .3, lim = a.createWaveShaper(), cu = new Float32Array(2049); for (let i = 0; i < 2049; i++) cu[i] = Math.tanh((i / 1024 - 1) * 1.6) * .92; lim.curve = cu; lim.oversample = '2x'; /* nunca pasa del máximo */
+    const L = a.sampleRate, m = a.createGain(), com = a.createDynamicsCompressor(), sec = a.createGain(), rev = a.createConvolver(), hum = a.createGain(), N = f => 440 * Math.pow(2, (f - 69) / 12);
+    com.threshold.value = -16; com.ratio.value = 5; com.attack.value = .004; com.release.value = .22; m.gain.value = VOL; hum.gain.value = .42; sec.connect(com); sec.connect(rev); rev.connect(hum).connect(com); com.connect(m).connect(lim).connect(a.destination);
+    const ir = a.createBuffer(2, L * 3.2, L), ru = a.createBuffer(1, L * 2, L); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let q = 0; for (let i = 0; i < d.length; i++) { q = .55 * q + .45 * (Math.random() * 2 - 1); d[i] = q * Math.pow(1 - i / d.length, 2.6) } } { const d = ru.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1 } rev.buffer = ir;
+    const env = (t, p, at, du, re) => { const g = a.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(p, t + at); g.gain.setValueAtTime(p, t + Math.max(at, du)); g.gain.exponentialRampToValueAtTime(.0004, t + Math.max(at, du) + re); g.connect(sec); return g };
+    const vivos = new Set(), nota = (tipo, f, t, du, salida, des = 0) => { const o = a.createOscillator(); o.type = tipo; o.frequency.value = f; o.detune.value = des; o.connect(salida); o.start(t); o.stop(t + du); vivos.add(o); o.onended = () => vivos.delete(o); return o };
+    const filtro = (tipo, f, q, sal) => { const x = a.createBiquadFilter(); x.type = tipo; x.frequency.value = f; x.Q.value = q; x.connect(sal); return x };
+    const tambor = (t, v, f = 62) => { const o = nota('sine', f * 2.1, t, 1.3, env(t, v, .003, .05, 1)); o.frequency.setValueAtTime(f * 2.3, t); o.frequency.exponentialRampToValueAtTime(f * .72, t + .16); ruido(t, v * .55, .001, .09, 'lowpass', 900) };
+    const ruido = (t, v, at, re, tipo, f, f2) => { const n = a.createBufferSource(); n.buffer = ru; n.loop = true; const x = filtro(tipo, f, .7, env(t, v, at, at, re)); if (f2) x.frequency.exponentialRampToValueAtTime(f2, t + at + re); n.connect(x); n.start(t); n.stop(t + at + re + .1); vivos.add(n); n.onended = () => vivos.delete(n) };
+    /* metales: sierras desafinadas con el filtro que abre, como un acorde de trombones */
+    const metal = (ns, t, du, v, br = 1500) => { const g = env(t, v / Math.sqrt(ns.length), .07, du, .5), x = filtro('lowpass', 180, 1.1, g); x.frequency.setValueAtTime(200, t); x.frequency.linearRampToValueAtTime(br, t + .16); x.frequency.linearRampToValueAtTime(br * .45, t + du + .4); for (const n of ns) for (const d of [-9, 0, 8]) nota('sawtooth', N(n), t, du + .6, x, d) };
+    const cuerda = (n, t, du, v, f = 1900) => { const x = filtro('lowpass', f, .8, env(t, v, .012, du * .45, du * .6)); nota('sawtooth', N(n), t, du * 1.3, x, -6); nota('sawtooth', N(n), t, du * 1.3, x, 7) };
+    const lecho = (ns, t, du, v) => { const x = filtro('lowpass', 900, .5, env(t, v, 1.1, du - .4, 1.8)); for (const n of ns) for (const d of [-11, 10]) nota('sawtooth', N(n), t, du + 1.6, x, d) };
+    const t0 = a.currentTime + .03, P = .1875 /* 80 golpes por minuto, en cuartos */; let tension, paso = 0, prox = t0, golpe = 0, tim = 0;
+    const OST = [38, 45, 50, 45, 53, 45, 50, 45], ACO = [[38, 45, 50, 53, 57], [34, 46, 50, 53, 58], [41, 45, 48, 53, 57], [36, 43, 48, 52, 55], [38, 45, 50, 53, 57], [31, 43, 46, 50, 55], [34, 46, 50, 53, 58], [33, 45, 49, 52, 57]];
+    const MEL = [[62, 0, 6], [65, 6, 2], [69, 8, 8], [70, 16, 6], [69, 22, 2], [65, 24, 8], [72, 32, 6], [69, 38, 2], [65, 40, 8], [67, 48, 6], [64, 54, 2], [60, 56, 8], [69, 64, 6], [74, 70, 10], [74, 80, 6], [70, 86, 2], [67, 88, 8], [70, 96, 6], [72, 102, 2], [74, 104, 8], [73, 112, 8], [76, 120, 8]];
+    nota('sawtooth', N(26), t0, 60, filtro('lowpass', 170, .6, (() => { const g = a.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.26, t0 + 1.4); g.connect(sec); tension = g; return g })()), -5); nota('sawtooth', N(38), t0, 60, filtro('lowpass', 240, .6, tension), 6);
+    ruido(t0, .22, .5, .5, 'lowpass', 300, 90); tambor(t0 + .02, .95, 50);
+    const agenda = () => {
+      const hasta = a.currentTime + (sale ? 1e9 : .35);
+      while (prox < hasta) {
+        if (!golpe) { const k = Math.min(1, paso / 20); if (paso > 3) cuerda(OST[paso % 8], prox, P, .05 + .11 * k, 500 + 1500 * k); if (paso % 4 === 0) { tambor(prox, .55 + .35 * k); if (paso % 8 === 4) tambor(prox + P * .75, .35, 74) } paso++; prox += P; if (sale && prox > t0 + sale - .02) return sal(t0 + sale) }
+        else {
+          const b = paso % 128, c = b >> 4, v = paso < 128 ? 1 : .0; if (paso >= 128) { if (paso % 32 === 0) lecho(ACO[[0, 1, 2, 3][(paso >> 5) % 4]].slice(1), prox, P * 32, .10); paso++; prox += P; if (sale && paso > 190) return; continue }
+          if (b % 16 === 0) { metal(ACO[c].slice(0, 2).concat(ACO[c][2] - 12 > 24 ? [ACO[c][2]] : []), prox, P * 13, .5, 1100); lecho(ACO[c].slice(1), prox, P * 16, .11) }
+          for (const q of MEL) if (q[1] === b) metal([q[0], q[0] - 12], prox, P * q[2] * .9, .36, 2300);
+          cuerda(ACO[c][[1, 2, 3, 2, 4, 2, 3, 2][b % 8]], prox, P, b % 4 ? .085 : .13, 2300);
+          const r = b % 16; if (r === 0) { tambor(prox, 1, 54); ruido(prox, .16, .002, 1.6, 'highpass', 4200) } if (r === 6 || r === 8 || r === 14) tambor(prox, r === 8 ? .85 : .5, r === 8 ? 58 : 76); if (c % 4 === 3 && r > 9) tambor(prox, .35 + (r - 9) * .08, 70 + r);
+          paso++; prox += P
+        }
+      }
+    };
+    const sal = g => { golpe = g; tension.gain.cancelScheduledValues(g - .9); tension.gain.setValueAtTime(.26, Math.max(a.currentTime, g - .9)); tension.gain.linearRampToValueAtTime(.42, g - .05); tension.gain.linearRampToValueAtTime(0, g + .3);
+      ruido(Math.max(a.currentTime, g - 1), .3, .97, .12, 'bandpass', 500, 6500);
+      metal([26, 38, 45, 50], g, 1.9, .95, 2600); tambor(g, 1.25, 46); tambor(g + .02, 1, 60); const s = nota('sine', 58, g, 2.8, env(g, .9, .01, .3, 2.2)); s.frequency.exponentialRampToValueAtTime(29, g + 1.8); ruido(g, .34, .004, 3, 'highpass', 2600);
+      ruido(g, .2, .7, 4.5, 'bandpass', 850); /* tribuna */
+      paso = 0; prox = g + P * 4; if (sale) agenda() };
+    agenda(); if (!sale) tim = setInterval(agenda, 90);
+    return { sal() { if (!golpe) { sal(a.currentTime + 1.02) } }, vol(v, s = .3) { m.gain.cancelScheduledValues(a.currentTime); m.gain.setTargetAtTime(v * VOL, a.currentTime, s) }, para() { clearInterval(tim); for (const o of vivos) try { o.stop(a.currentTime + .8) } catch (e) { } } }
+  }
+  /* op.musica: archivo propio (con licencia) en vez de la partitura; op.musicaGolpe: segundo del archivo que cae justo al salir a la cancha */
+  function sonido(op) {
     try {
-      const a = new (window.AudioContext || window.webkitAudioContext)(), L = a.sampleRate * 4, b = a.createBuffer(2, L, a.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let q = 0; for (let i = 0; i < L; i++) { q = .97 * q + .03 * (Math.random() * 2 - 1); d[i] = q * 6 } }
-      const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime; s.buffer = b; s.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(140, t); f.frequency.linearRampToValueAtTime(320, t + 3); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.3, t + 1.2); s.connect(f).connect(g).connect(a.destination); s.start();
-      return { sal() { const n = a.currentTime; f.frequency.cancelScheduledValues(n); f.frequency.setTargetAtTime(1500, n + .5, .35); g.gain.cancelScheduledValues(n); g.gain.setTargetAtTime(.55, n + .5, .25); g.gain.setTargetAtTime(0, n + 3.2, 1.1) }, para() { g.gain.setTargetAtTime(0, a.currentTime, .15); setTimeout(() => a.close(), 900) } }
+      const guardado = (() => { try { return localStorage.getItem('cueva-sonido') } catch (e) { return null } })(); let mudo = guardado === 'no', nivel = 1, au, pt, a;
+      if (op.musica) { const G = op.musicaGolpe || 0, ini = Math.max(0, G - 4.45); au = new Audio(op.musica); au.preload = 'auto'; if (ini) au.currentTime = ini; au.volume = 0; au.play().catch(() => { }) }
+      else { a = new (window.AudioContext || window.webkitAudioContext)(); a.resume(); pt = partitura(a) }
+      let va = 0, r = setInterval(() => { if (!au) return; const o = mudo ? 0 : nivel * .85; va += (o - va) * .16; au.volume = Math.max(0, Math.min(1, va)) }, 40); const pon = s => { if (pt) pt.vol(mudo ? 0 : nivel, s) }; pon(.01);
+      return {
+        get mudo() { return mudo }, alterna() { mudo = !mudo; try { localStorage.setItem('cueva-sonido', mudo ? 'no' : 'si') } catch (e) { } pon(.12) },
+        sal() { if (pt) pt.sal(); if (au && op.musicaGolpe) { const d = op.musicaGolpe - 1.02; const k = au.seekable; if (Math.abs(au.currentTime - d) > .12 && k.length && k.end(k.length - 1) > d) au.currentTime = d } setTimeout(() => { nivel = .5; pon(2) }, 24000) },
+        para() { nivel = 0; pon(.18); setTimeout(() => { clearInterval(r); if (au) { au.pause(); au.src = '' } if (pt) { pt.para(); a.close() } }, 900) }
+      }
     } catch (e) { return null }
   }
   function abrir({ destino, foco, x, y, url, op, alCerrar }) {
     if (!document.getElementById('cv-css')) { const s = document.createElement('style'); s.id = 'cv-css'; s.textContent = CSS_; document.head.append(s) }
     const v = document.createElement('div'), calma = matchMedia('(prefers-reduced-motion:reduce)').matches; v.className = 'cv'; v.style.setProperty('--x', x + 'px'); v.style.setProperty('--y', y + 'px');
     v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Elegí tu lugar en el estadio');
-    v.innerHTML = '<div class="cv-t"><small></small><b></b></div><div class="cv-velo"></div><div class="cv-flash"></div><div class="cv-barra"><button type="button"><span aria-hidden="true">✕</span> Cerrar</button><a rel="noopener">Ir directo a la boletería</a></div>';
+    v.innerHTML = '<div class="cv-t"><small></small><b></b></div><div class="cv-velo"></div><div class="cv-flash"></div><div class="cv-barra"><button type="button"><span aria-hidden="true">✕</span> Cerrar</button><button type="button" class="cv-son" hidden></button><a rel="noopener">Ir directo a la boletería</a></div>';
     v.querySelector('small').textContent = op.saludo || 'Bienvenido a'; v.querySelector('b').textContent = op.titulo || 'LA CUEVA';
     const link = v.querySelector('a'), cerrarB = v.querySelector('button'); link.href = destino; link.dataset.cuevaDirecto = '';
     const marco = document.createElement('iframe'); marco.title = 'Mapa 3D para elegir asientos'; marco.referrerPolicy = 'strict-origin-when-cross-origin'; marco.allow = 'autoplay'; marco.src = url.href; marco.style.visibility = 'hidden'; v.prepend(marco);
+    const bs = v.querySelector('.cv-son');
     const antes = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden'; document.body.append(v);
-    const tu = calma ? null : tunel(v), son = op.sonido && !calma ? sonido() : null, t0 = performance.now(), MIN = calma ? 0 : 3300; let preparado = false, saliendo = false, cerrado = false;
+    const tu = calma ? null : tunel(v), son = op.sonido !== false && !calma ? sonido(op) : null, t0 = performance.now(), MIN = calma ? 0 : 3300; if (son) { const pinta = () => { bs.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="' + (son.mudo ? 'M17 9l5 6M22 9l-5 6' : 'M17 9c1.6 1.6 1.6 4.4 0 6M20 6c3.4 3.4 3.4 8.6 0 12') + '"/></svg><span>Música</span>'; bs.setAttribute('aria-pressed', !son.mudo); bs.setAttribute('aria-label', son.mudo ? 'Activar la música' : 'Silenciar la música') }; pinta(); bs.hidden = false; bs.onclick = () => { son.alterna(); pinta() } }
+    let preparado = false, saliendo = false, cerrado = false;
     const enviar = (tipo, d) => marco.contentWindow && marco.contentWindow.postMessage({ tipo: 'cueva:' + tipo, ...d }, url.origin);
     const salir = () => {
       if (saliendo || cerrado) return; saliendo = true; const falta = Math.max(0, MIN - (performance.now() - t0));

@@ -9,15 +9,14 @@ header strong{font-size:20px;margin-right:auto}nav{display:flex;gap:4px 22px;fle
 .b{display:inline-block;background:var(--t);color:#fff!important;padding:12px 24px!important;border-radius:8px;text-decoration:none;font-weight:600}
 main{max-width:1080px;margin:auto;padding:7vh 5vw 60px}h1{font-size:clamp(34px,5vw,58px);line-height:1.08;letter-spacing:-.02em;margin:0 0 16px;max-width:14em}
 .in{max-width:36em;color:var(--g);margin:0 0 28px}ul{list-style:none;padding:0;margin:70px 0 0;border-top:1px solid var(--l)}li{padding:22px 0;border-bottom:1px solid var(--l);display:flex;gap:26px}time{color:var(--g);min-width:92px}
-label{display:inline-flex;gap:9px;align-items:center;margin-left:18px;min-height:44px}input{width:20px;height:20px}
 :focus-visible{outline:3px solid #2f6fed;outline-offset:3px}
 </style></head><body>
 <div class="aviso">Página de prueba con un club inventado. No es el sitio de ningún equipo.</div>
 <header><strong>Club de ejemplo</strong><nav><a href="#noticias">Noticias</a><a href="#noticias">Plantel</a><a class="b" href="https://boleteriamorada.com/">Boletería</a></nav></header>
 <main><h1>Así se agrega el mapa 3D a una página que ya existe</h1>
-<p class="in">Este sitio no cambia: solo se le pegó un código. Tocá cualquier botón de boletería para ver la entrada por el túnel.</p>
-<a class="b" href="https://boleteriamorada.com/">Comprar entradas</a><label><input type="checkbox" id="son"> Con sonido</label>
+<p class="in">Este sitio no cambia: solo se le pegó un código. Tocá cualquier botón de boletería para ver la entrada por el túnel. Tiene música: podés silenciarla arriba.</p>
+<a class="b" href="https://boleteriamorada.com/">Comprar entradas</a>
 <ul id="noticias"><li><time>Lunes</time><span>Noticia de relleno para que la página tenga contenido.</span></li><li><time>Domingo</time><span>Otra noticia de relleno.</span></li><li><time>Sábado</time><span>Una más, para poder deslizar.</span></li></ul></main>
 <script src="cueva-embed.js"></script>
-<script>const op={};Cueva.boleteria(op);document.getElementById('son').onchange=e=>op.sonido=e.target.checked;</script>
+<script>const op={};Cueva.boleteria(op);</script>
 </body></html>

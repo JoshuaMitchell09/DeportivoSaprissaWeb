@@ -39,6 +39,8 @@ Three.js 0.160.0 y addons llegan por import map desde cdn.jsdelivr.net.
 
 ## Integración
 - `Cueva.montar()` incrusta el mapa. `Cueva.boleteria()` lo abre a pantalla completa desde los enlaces de boletería: túnel (sombreador WebGL en un hilo aparte), destello y vuelo de salida. El sitio del club no se modifica.
+- `partitura()` toca la música original de la entrada (se genera en el momento; pasa por un limitador). `op.musica` permite un archivo propio.
+- `musica-privada/` y `prueba-privada.html` tienen música con derechos de autor para probar solo en esta computadora. Están en `.gitignore`: no subirlas nunca.
 - Con `?entrada=tunel` el mapa se prepara oculto, avisa `cueva:preparado` y espera `cueva:entrar`; `entrarTunel()` hace el vuelo con `salidaP` y `salidaQ`. Si algo falla, la persona siempre tiene que poder llegar a la boletería.
 - Entra: `cueva:precios` y `cueva:disponibilidad` ([bloque, fila, asiento]). Sale: `cueva:listo` y `cueva:seleccion`.
 - `PERMITIDOS` limita qué dominios pueden incrustarlo. No relajar la revisión de `origin` y `source`.

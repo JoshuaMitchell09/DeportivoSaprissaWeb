@@ -27,7 +27,9 @@ El mapa solo acepta los dominios de la lista `PERMITIDOS` de `index.html`: ya es
 | `url` | Dónde está el mapa | Junto a `cueva-embed.js` |
 | `enlaces` | Qué botones lo abren (selector CSS) | `a[href*="boleteriamorada.com"]` |
 | `saludo`, `titulo` | Textos del túnel | «Bienvenido a», «LA CUEVA» |
-| `sonido` | Retumbo y rugido al salir | Apagado |
+| `sonido` | Música de la entrada, con botón para silenciarla. `false` la quita | Encendida: música original del proyecto, sin derechos de terceros |
+| `musica` | Archivo propio en vez de la música original. Solo con licencia para usarlo en la web | — |
+| `musicaGolpe` | Segundo del archivo que debe caer justo al salir a la cancha | — |
 | `precios`, `ocupados` | Datos reales (ver README) | Los del prototipo |
 | `alElegir` | Función que recibe el lugar elegido | Solo se resalta el botón de compra |
 | `espera` | Milisegundos antes de pasar a la boletería si el mapa no responde | 20000 |
