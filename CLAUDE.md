@@ -1,0 +1,42 @@
+# La Cueva en 3D
+
+Prototipo no oficial de selección de asientos en 3D para el Estadio Ricardo Saprissa. Se incrusta en la página de boletería del club: ellos conservan su página, carrito y cobro.
+Responder en español de Costa Rica (voseo). Los textos de la interfaz también van en voseo.
+
+## Archivos
+- `index.html`: toda la aplicación (HTML, CSS y un módulo JS). Sin paso de build.
+- `cueva-embed.js`: cargador para la página anfitriona (iframe + postMessage).
+- `ejemplo.html`: página anfitriona de prueba.
+- `README.md`: guía de integración.
+
+## Correrlo
+`python3 -m http.server 8000`. Abrir `/index.html` (solo) o `/ejemplo.html` (incrustado). No sirve con `file://` para probar la integración.
+Three.js 0.160.0 y addons llegan por import map desde cdn.jsdelivr.net.
+
+## Cómo está armado index.html
+- `CAT`: localidades y precios. `blocks`: sectores con sus butacas. `stands`: graderías. Unidades en metros; x = este, z = sur, centro de la cancha en 0,0.
+- Etapas (`mode`): load, hero, map, sector, block, lounge (solo palcos), seat, luz. `etapa()` cambia de una a otra, `pose()` da la cámara de cada una y `fly()` anima.
+- `pick()` elige asientos juntos; `run()` busca lugares seguidos; `best()` el mejor lugar.
+- `carta()` dibuja la vista previa de una butaca; `entrada()` el boleto; `aLuz()` el rayo final.
+- `sunAt()` calcula la posición del sol en Tibás el 3 de enero; `sunInfo()` revisa si algo tapa el sol o la lluvia.
+- `light()` maneja cielo, sol y focos según `mins` (minutos desde medianoche).
+- Se dibuja solo cuando `dirty` es true. Si los vuelos van lentos, se apaga el bloom y baja la resolución.
+
+## Integración
+- Entra: `cueva:precios` y `cueva:disponibilidad` ([bloque, fila, asiento]). Sale: `cueva:listo` y `cueva:seleccion`.
+- `PERMITIDOS` limita qué dominios pueden incrustarlo. No relajar la revisión de `origin` y `source`.
+- El precio que devuelve el mapa es informativo: la boletería debe validarlo.
+
+## Qué es real y qué no
+- Reales: precios anunciados para la final del 3 de enero de 2027 y distribución general del mapa oficial.
+- Simulado: disponibilidad. Aproximado: medidas, numeración, sombra y qué sectores son preferenciales. Inventado: interior de los palcos.
+
+## Reglas
+- Sin escudos ni logos oficiales mientras el club no dé permiso. Mantener el aviso de prototipo no oficial.
+- El boleto debe decir MUESTRA y no llevar código de barras ni QR.
+- No pedir datos de pago: la compra se hace en la boletería oficial.
+
+## Pendiente
+- Probar en celulares reales, sobre todo de gama baja (solo se probó simulado).
+- Del club: numeración oficial, disponibilidad en vivo (accesso ShoWare), planos y espacios de la Ley 7600.
+- Ideas: toma aérea real con dron en la entrada, y fotos reales de los palcos.

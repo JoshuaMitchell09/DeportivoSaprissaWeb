@@ -1,0 +1,26 @@
+# La Cueva en 3D: cómo integrarlo
+
+- `index.html`: el mapa 3D. Funciona solo o incrustado.
+- `cueva-embed.js`: lo que la boletería agrega a su página.
+- `ejemplo.html`: página anfitriona de prueba, con un carrito de mentira.
+
+## Probarlo
+En esta carpeta: `python3 -m http.server 8000`, y abrir http://localhost:8000/ejemplo.html
+
+## Integrarlo
+1. Subir `index.html` y `cueva-embed.js` a un hosting propio (Cloudflare Pages, por ejemplo).
+2. Revisar la lista `PERMITIDOS` en `index.html`: solo esos dominios pueden usarlo incrustado.
+3. En la página de boletería, poner un `<div>` y el script (el uso está comentado en `cueva-embed.js`).
+
+## Qué intercambian
+- Boletería -> mapa: `ocupados` como [bloque, fila, asiento] y `precios` por localidad.
+- Mapa -> boletería: bloque, fila, asientos, precio y total al tocar "Agregar al carrito".
+- El cobro, la reserva y la validación final siguen siendo de la boletería. No confiar en el precio que devuelve el mapa.
+
+## Lo que falta del club
+- Numeración oficial de bloques, filas y asientos, para enlazarla con la de este modelo.
+- Acceso a la disponibilidad en vivo de su plataforma (accesso ShoWare).
+- Planos o medidas reales, y ubicación de los espacios de la Ley 7600.
+
+## Nota
+El mapa carga Three.js y la tipografía desde cdn.jsdelivr.net y Google Fonts. Si el sitio tiene política CSP, hay que permitirlos dentro del iframe.

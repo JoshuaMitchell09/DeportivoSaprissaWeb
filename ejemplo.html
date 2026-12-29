@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ejemplo de integración</title><style>body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#222}header,section{padding:16px 24px}header{background:#eee}pre{background:#f4f4f4;padding:12px;overflow:auto}</style></head><body>
+<header><strong>Página anfitriona de ejemplo.</strong> Este encabezado y el carrito son de ella; el mapa va incrustado.</header>
+<div id="mapa3d"></div>
+<section><h2>Carrito de la página anfitriona</h2><pre id="carrito">Vacío</pre></section>
+<script src="cueva-embed.js"></script>
+<script>
+Cueva.montar('#mapa3d',{url:'index.html',ocupados:[['sol-sur-5','P',9],['sol-sur-5','P',10]],
+  alElegir:s=>{document.getElementById('carrito').textContent=JSON.stringify(s,null,2)}});
+</script></body></html>
