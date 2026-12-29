@@ -5,6 +5,7 @@ Responder en español de Costa Rica (voseo). Los textos de la interfaz también 
 
 ## Archivos
 - `index.html`: toda la aplicación (HTML, CSS y un módulo JS). Sin paso de build.
+- `tibas.js`: datos de OpenStreetMap (calles, edificios, ríos, zonas verdes y parqueos) en metros, con la cancha en 0,0 y girados para alinearla. Licencia ODbL: no quitar el crédito visible.
 - `cueva-embed.js`: cargador para la página anfitriona (iframe + postMessage).
 - `ejemplo.html`: página anfitriona de prueba.
 - `escudos/`: escudos de los dos equipos, en PNG de 320 px (fuente: FootyLogos.com).
@@ -19,6 +20,8 @@ Three.js 0.160.0 y addons llegan por import map desde cdn.jsdelivr.net.
 - Etapas (`mode`): load, hero, map, sector, block, lounge (solo palcos), seat, luz. `etapa()` cambia de una a otra, `pose()` da la cámara de cada una y `fly()` anima.
 - `pick()` elige asientos juntos; `run()` busca lugares seguidos; `best()` el mejor lugar.
 - `carta()` dibuja la vista previa de una butaca; `entrada()` el boleto; `aLuz()` el rayo final.
+- Ciudad: `ocup` marca dónde no se construye, `casas` se acomodan a lo largo de cada calle, `piso()` da la altura (cañón del Virilla) y `suelo()` pinta el terreno. En pantallas angostas (`chico`) se dibuja menos.
+- `grano()` agrega variación por píxel a un material; con hojas recorta el borde de las copas.
 - `sunAt()` calcula la posición del sol en Tibás el 3 de enero; `sunInfo()` revisa si algo tapa el sol o la lluvia.
 - `light()` maneja cielo, sol y focos según `mins` (minutos desde medianoche).
 - Se dibuja solo cuando `dirty` es true. Si los vuelos van lentos, se apaga el bloom y baja la resolución.
@@ -30,7 +33,7 @@ Three.js 0.160.0 y addons llegan por import map desde cdn.jsdelivr.net.
 
 ## Qué es real y qué no
 - Reales: precios anunciados para la final del 3 de enero de 2027 y distribución general del mapa oficial.
-- Simulado: disponibilidad. Aproximado: medidas, numeración, sombra y qué sectores son preferenciales. Inventado: interior de los palcos.
+- Simulado: disponibilidad. Calles, río y plantas de edificios mapeados: de OpenStreetMap. Las casas entre calles, sus alturas y colores son inventados. Graderías, techos y fachada se modelaron viendo fotos públicas. Aproximado: medidas, numeración, sombra y qué sectores son preferenciales. Inventado: interior de los palcos.
 
 ## Reglas
 - Escudos: se usan los de Saprissa y Cartaginés (`escudos/`). El dueño del proyecto indicó el 28 de diciembre de 2026 que tiene permiso de UNAFUT. No agregar otros logos sin permiso.
