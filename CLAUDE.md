@@ -27,6 +27,7 @@ Three.js 0.160.0 y addons llegan por import map desde cdn.jsdelivr.net.
 - `sunAt()` calcula la posición del sol en Tibás el 3 de enero; `sunInfo()` revisa si algo tapa el sol o la lluvia.
 - `light()` maneja cielo, sol y focos según `mins` (minutos desde medianoche).
 - `lam()` da material con reflejo en pantallas anchas (`fino`) y uno liviano en celular; `reflejo()` saca los reflejos del cielo. `ao` (sombreado de esquinas) solo va en `fino` y se apaga solo si los vuelos van lentos.
+- Tono: `fin.uniforms.noche`, el umbral del bloom, los palcos, los techos y el resplandor de los focos (`focM`) cambian con la hora dentro de `light()`. De día va neutro; de noche, azul en sombras y cálido en luces.
 - `OCASO` es la hora de la toma aérea y del mapa. `sombras()` ajusta la zona que cubre la sombra según la etapa.
 - Ojo con los NaN: con suavizado de bordes, un `pow()` de negativo o una normal nula deja cuadros negros en pantalla.
 - Se dibuja solo cuando `dirty` es true. Si los vuelos van lentos, se apaga el bloom y baja la resolución.
