@@ -26,7 +26,7 @@ Three.js 0.160.0 y addons llegan por import map desde cdn.jsdelivr.net.
 - Vista de la butaca: `lente()` usa 69 grados en el lado largo de la pantalla (cámara principal de un celular) y `mira()` apunta al centro exacto de la cancha, con la inclinación calculada según la altura. No abrir más el lente: encoge la cancha desde las filas altas.
 - Sol Norte y Sol Sur (`b.libre`): gradería de cemento sin asientos numerados; se paga y se escoge campo al llegar. `seats` ahí son solo puntos para ver la cancha: nunca salen vendidos y la selección va con `libre:true`, `fila:null` y `cantidad`. La gente se sienta sobre la grada (`s.e`, `ojo()`).
 - Malla de metal frente a los dos Soles (`MALLA`, `FZ`): dato del dueño del proyecto, tapa la vista a por lo menos las primeras cuatro gradas. La altura (3,3 m) sale de ese dato; confirmarla con el club.
-- Recorrido automático: `toma()` recorre los puntos de `TOMA` en bucle; arranca solo 5 s después de la portada y `toMando()` le pasa la cámara a la persona cuando toca. Si se cambian puntos, revisar que la toma no atraviese techos ni tribunas. Con movimiento reducido no corre.
+- Recorrido automático: `toma()` recorre los puntos de `TOMA` en bucle; arranca solo 5 s después de la portada y `toMando()` le pasa la cámara a la persona cuando toca; tras 8 s sin tocar, `aSolo()` lo retoma. Si se cambian puntos, revisar que la toma no atraviese techos ni tribunas. Con movimiento reducido no corre.
 - Recorrido libre: `explora()` da la cámara, `ANG` los ángulos fijos, `alturaEn()` evita meterse en las tribunas, `corre()` desplaza y `mover()` suaviza. `anda()` cambia de fila o de lugar desde la butaca.
 - Etapas (`mode`): load, hero, map, sector, block, lounge (solo palcos), seat, luz, y explorar (recorrido libre). `etapa()` cambia de una a otra, `pose()` da la cámara de cada una y `fly()` anima.
 - `pick()` elige asientos juntos; `run()` busca lugares seguidos; `best()` el mejor lugar.
@@ -63,6 +63,7 @@ Three.js 0.160.0 y addons llegan por import map desde cdn.jsdelivr.net.
 - Escudos: se usan los de Saprissa y Cartaginés (`escudos/`). El dueño del proyecto indicó el 28 de diciembre de 2026 que tiene permiso de UNAFUT. No agregar otros logos sin permiso.
 - Mantener el aviso de prototipo no oficial mientras el club no lo haga suyo.
 - Tomas de dron de TikTok (@david1920_, @javileivas, @dariasfpv, @culturasaprissa y un canal de YouTube): solo sirvieron de referencia. No incluir esos videos ni cuadros de ellos sin permiso de sus autores.
+- La cancha va vacía: no poner jugadores, árbitro ni bola.
 - El estadio tiene que verse como el real: no agregar elementos, rótulos ni textos que no salgan en fotos. La publicidad de patrocinadores se deja en liso.
 - El boleto debe decir MUESTRA y no llevar código de barras ni QR.
 - No pedir datos de pago: la compra se hace en la boletería oficial.
