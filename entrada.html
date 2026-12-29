@@ -11,13 +11,15 @@ a{background:#ffc21a;color:#23141b;font-weight:700;font-size:19px;padding:17px 3
 <noscript><a href="https://boleteriamorada.com/">Ir a la boletería</a></noscript>
 <script src="cueva-embed.js?v=3"></script>
 <script>
-Cueva.boleteria({enlaces:'#entrar'});
+const op={enlaces:'#entrar',musica:'musica/viva-saprissa.mp3',musicaGolpe:4.49};Cueva.boleteria(op);
+/* Se baja entera para poder caer justo en el golpe; si tarda, se toca directo de la red */
+const cancion=fetch(op.musica).then(r=>r.ok?r.blob():0).then(b=>{if(b)op.musica=URL.createObjectURL(b);else delete op.musica}).catch(()=>{});
 /* Entra solo por el túnel. Los navegadores no dejan sonar música sin un toque: si está bloqueada, se muestra un único botón. */
 (async()=>{
   const puerta=document.getElementById('puerta'),entrar=document.getElementById('entrar');
   let suena=matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(!suena)try{const a=new AudioContext();await Promise.race([a.resume(),new Promise(r=>setTimeout(r,350))]);suena=a.state==='running';a.close()}catch(e){}
-  if(suena)entrar.click();
+  if(suena){await Promise.race([cancion,new Promise(r=>setTimeout(r,2500))]);entrar.click()}
   setTimeout(()=>{puerta.hidden=false;if(!suena)entrar.focus({preventScroll:true})},suena?900:0);
 })();
 </script>
