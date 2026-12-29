@@ -24,6 +24,9 @@ Three.js 0.160.0 y addons llegan por import map desde cdn.jsdelivr.net.
 - `grano()` agrega variación por píxel a un material; con hojas recorta el borde de las copas.
 - `sunAt()` calcula la posición del sol en Tibás el 3 de enero; `sunInfo()` revisa si algo tapa el sol o la lluvia.
 - `light()` maneja cielo, sol y focos según `mins` (minutos desde medianoche).
+- `lam()` da material con reflejo en pantallas anchas (`fino`) y uno liviano en celular; `reflejo()` saca los reflejos del cielo. `ao` (sombreado de esquinas) solo va en `fino` y se apaga solo si los vuelos van lentos.
+- `OCASO` es la hora de la toma aérea y del mapa. `sombras()` ajusta la zona que cubre la sombra según la etapa.
+- Ojo con los NaN: con suavizado de bordes, un `pow()` de negativo o una normal nula deja cuadros negros en pantalla.
 - Se dibuja solo cuando `dirty` es true. Si los vuelos van lentos, se apaga el bloom y baja la resolución.
 
 ## Integración
@@ -33,11 +36,12 @@ Three.js 0.160.0 y addons llegan por import map desde cdn.jsdelivr.net.
 
 ## Qué es real y qué no
 - Reales: precios anunciados para la final del 3 de enero de 2027 y distribución general del mapa oficial.
-- Simulado: disponibilidad. Calles, río y plantas de edificios mapeados: de OpenStreetMap. Las casas entre calles, sus alturas y colores son inventados. Graderías, techos y fachada se modelaron viendo fotos públicas. Aproximado: medidas, numeración, sombra y qué sectores son preferenciales. Inventado: interior de los palcos.
+- Simulado: disponibilidad. Calles, río y plantas de edificios mapeados: de OpenStreetMap. `vecinos` y `lotes` (bodegas, clínica, lote y parqueos junto al estadio) se ubicaron con fotos aéreas. Las casas entre calles, sus alturas y colores son inventados. Graderías, techos y fachada se modelaron viendo fotos públicas. Aproximado: medidas, numeración, sombra y qué sectores son preferenciales. Inventado: interior de los palcos.
 
 ## Reglas
 - Escudos: se usan los de Saprissa y Cartaginés (`escudos/`). El dueño del proyecto indicó el 28 de diciembre de 2026 que tiene permiso de UNAFUT. No agregar otros logos sin permiso.
 - Mantener el aviso de prototipo no oficial mientras el club no lo haga suyo.
+- El estadio tiene que verse como el real: no agregar elementos, rótulos ni textos que no salgan en fotos. La publicidad de patrocinadores se deja en liso.
 - El boleto debe decir MUESTRA y no llevar código de barras ni QR.
 - No pedir datos de pago: la compra se hace en la boletería oficial.
 
