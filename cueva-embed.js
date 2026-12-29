@@ -99,7 +99,7 @@
     if(z>F){t=(F-o.z)/d.z;p=o+d*t;piso=0.;
       /* afuera: zacate, tribuna llena y focos, con su propia distancia */
       vec3 q=o+d*((F+58.-o.z)/d.z);if(q.y<0.){vec3 s=o+d*(-o.y/d.y);float b=step(.5,fract((s.z-F)/11.));c=vec3(.16,.52,.07)*(1.35+b*.45)*(.8+.4*n(s.xz*3.));}
-      else if(q.y<13.){float a=smoothstep(.72,.9,fract(q.x/8.7));vec2 g=floor(q.xy*vec2(1.9,2.1));vec3 k=mix(vec3(.30,.10,.20),vec3(.95,.92,.95),step(.62,h(g)));k=mix(k,vec3(.42,.26,.62),step(.8,h(g+7.)));c=mix(k*(.35+.7*h(g+3.)),vec3(.8,.5,.08),a*.6)*.75;c*=1.-.8*step(5.6,q.y)*step(q.y,7.);if(q.y<1.1)c=mix(vec3(.4,.02,.09),vec3(.9),step(.7,fract(q.x/9.)));}
+      else if(q.y<13.){float a=smoothstep(.72,.9,fract(q.x/8.7));vec2 gq=q.xy*vec2(2.3,2.5);gq.x+=.5*step(.5,fract(gq.y*.5));gq+=(vec2(n(q.xy*3.1),n(q.xy*2.7+4.))-.5)*.7;vec2 g=floor(gq);float per=smoothstep(.66,.22,length(fract(gq)-.5));vec3 k=mix(vec3(.30,.10,.20),vec3(.95,.92,.95),step(.62,h(g)));k=mix(k,vec3(.42,.26,.62),step(.8,h(g+7.)));c=mix(k*(.35+.7*h(g+3.))*(.25+.85*per),vec3(.8,.5,.08),a*.6)*.8;c*=1.-.8*step(5.6,q.y)*step(q.y,7.);if(q.y<1.1)c=mix(vec3(.4,.02,.09),vec3(.9),step(.7,fract(q.x/9.)));}
       else{c=vec3(.02,.045,.12);float l=smoothstep(.42,.1,abs(fract(q.x/2.6)-.5))*smoothstep(1.1,.2,abs(q.y-17.5));c+=vec3(14.,13.4,12.)*l+vec3(.9,.95,1.)*exp(-abs(q.y-17.5)*.33);if(q.y<16.3)c*=.25;}
       return c*1.15;}
     c+=vec3(.62,.86,.66)*fin*(piso>.5?.3:.34)*(.2+.8*fb(p.zy*1.3));

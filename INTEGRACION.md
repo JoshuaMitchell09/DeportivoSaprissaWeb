@@ -9,13 +9,15 @@ Prueba en vivo, con un club inventado: https://joshuamitchell09.github.io/Deport
 2. Pegar esto y guardar:
 
 ```html
-<script src="https://joshuamitchell09.github.io/DeportivoSaprissaWeb/cueva-embed.js"></script>
+<script src="https://joshuamitchell09.github.io/DeportivoSaprissaWeb/cueva-embed.js?v=2"></script>
 <script>
   Cueva.boleteria({ url: 'https://joshuamitchell09.github.io/DeportivoSaprissaWeb/index.html' });
 </script>
 ```
 
 3. Publicar el sitio y tocar cualquier botón de boletería.
+
+Cuando haya una versión nueva, cambiar el número de `?v=2` para que nadie se quede con la anterior.
 
 Funciona con todos los enlaces que lleven a `boleteriamorada.com`. Para quitarlo, basta con borrar el código.
 
