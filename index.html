@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es-CR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>La Cueva en 3D</title>
+<title>Estadio Ricardo Saprissa en 3D</title>
 <meta name="claude:search" content="Prototipo no oficial de selección de asientos en 3D para el Estadio Ricardo Saprissa. Recorrido cinematográfico a pantalla completa: toma aérea al atardecer, localidad, sector, butaca con vista previa, vista desde el asiento, palco por dentro y entrada de muestra. Mapa de asientos interactivo, seat map 3D, simulador de vista de estadio.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;800&display=swap">
 <style>
@@ -22,7 +22,7 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 .ui button,.ui select,.ui a{pointer-events:auto}
 .arriba{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .vs{font-weight:700;font-size:17px;display:flex;gap:8px;align-items:center;min-height:44px}.vs i{font-style:normal;font-weight:400;font-size:14px;opacity:.8}
-.vs b{background:#fff;color:var(--vino);border-radius:6px;padding:4px 9px}.vs b+i+b{color:#17408f}
+.vs img{display:block;flex:none;width:44px;height:44px;padding:4px;background:#fff;border-radius:10px}
 .ctl{display:flex;gap:8px}
 .pild{display:flex;align-items:center;background:rgba(36,4,15,.72);border-radius:24px;min-height:44px}
 .pild span{padding:0 4px;font-size:15px;white-space:nowrap}.pild button{width:44px;height:44px;background:none;font-size:20px;line-height:1}
@@ -65,7 +65,7 @@ h1.sale{opacity:0;transform:translateY(16px)}
 <div id="pins"></div>
 <div id="carta" hidden><canvas width="300" height="188"></canvas><div><span></span><b></b></div><button hidden>Sentarme aquí</button></div>
 <div class="ui" id="ui" hidden>
-  <div class="arriba"><div class="vs"><b>SAP</b><i>vs.</i><b>CAR</b></div>
+  <div class="arriba"><div class="vs"><img src="escudos/saprissa.png" alt="Saprissa"><i>vs.</i><img src="escudos/cartagines.png" alt="Cartaginés"></div>
     <div class="ctl"><div class="pild" id="cant"><button data-n="-1" aria-label="Menos personas">−</button><span id="n">2 personas</span><button data-n="1" aria-label="Más personas">+</button></div>
     <button id="son" aria-label="Sonido del estadio" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path id="onda" d="M17 9l5 6M22 9l-5 6"/></svg></button></div></div>
   <p id="aviso" role="status" style="margin:0"></p>
@@ -84,16 +84,17 @@ h1.sale{opacity:0;transform:translateY(16px)}
 .cuerpo{background:var(--vino);border-radius:18px 0 0 18px;overflow:hidden;position:relative}
 .cuerpo img{display:block;width:100%;aspect-ratio:21/9;object-fit:cover}
 .equipos{display:flex;justify-content:space-between;align-items:center;background:var(--oro);color:var(--ink);padding:10px 20px;font-weight:800;font-size:clamp(18px,3vw,28px);letter-spacing:-.02em;gap:8px}
+.equipos span{display:flex;align-items:center;gap:10px}.cuerpo .equipos img{flex:none;width:46px;height:46px;aspect-ratio:auto;object-fit:contain;padding:4px;background:#fff;border-radius:10px}
 .equipos small{font-weight:500;font-size:14px;letter-spacing:0;text-align:center}
 .boleto dl{margin:0;display:flex;flex-wrap:wrap;gap:8px 28px;padding:14px 20px 6px}.boleto dt{font-size:13px;opacity:.8}.boleto dd{margin:0;font-weight:700;font-size:20px;line-height:1.2}
 .boleto p{margin:0;padding:4px 20px 16px;font-size:14px}
 .talon{background:var(--hondo);border-radius:0 18px 18px 0;border-left:3px dashed rgba(255,255,255,.5);display:grid;place-items:center;text-align:center;padding:14px;font-size:14px;font-weight:500}
 .talon b{display:block;font-size:26px;font-weight:800;color:var(--oro);line-height:1.1}
 #tk .acc{justify-content:center}
-@media(max-width:620px){.boleto{grid-template-columns:minmax(0,1fr)}.cuerpo{border-radius:18px 18px 0 0}.talon{border-radius:0 0 18px 18px;border-left:0;border-top:3px dashed rgba(255,255,255,.5);padding:10px}.boleto dl{gap:8px 20px}#tk .acc{width:100%}#tk .cta{flex:1 1 100%}}
+@media(max-width:620px){.equipos{padding:10px 12px}.equipos span{flex-direction:column;gap:4px}.equipos span:last-child{flex-direction:column-reverse}.equipos small{font-size:13px}.boleto{grid-template-columns:minmax(0,1fr)}.cuerpo{border-radius:18px 18px 0 0}.talon{border-radius:0 0 18px 18px;border-left:0;border-top:3px dashed rgba(255,255,255,.5);padding:10px}.boleto dl{gap:8px 20px}#tk .acc{width:100%}#tk .cta{flex:1 1 100%}}
 </style>
 <div id="tk" hidden role="dialog" aria-modal="true" aria-labelledby="tkT"><h2 id="tkT"></h2>
-  <div class="boleto" id="boleto"><div class="cuerpo"><img id="tkI" alt="Vista desde tu asiento"><div class="equipos"><span>Saprissa</span><small>Final de vuelta<br>3 ene 2027, 4:00 p.m.</small><span>Cartaginés</span></div><dl id="tkD"></dl><p>Estadio Ricardo Saprissa, Tibás</p></div><div class="talon"><span><b>MUESTRA</b>No sirve para ingresar al estadio</span></div></div>
+  <div class="boleto" id="boleto"><div class="cuerpo"><img id="tkI" alt="Vista desde tu asiento"><div class="equipos"><span><img src="escudos/saprissa.png" alt="">Saprissa</span><small>Final de vuelta<br>3 ene 2027, 4:00 p.m.</small><span>Cartaginés<img src="escudos/cartagines.png" alt=""></span></div><dl id="tkD"></dl><p>Estadio Ricardo Saprissa, Tibás</p></div><div class="talon"><span><b>MUESTRA</b>No sirve para ingresar al estadio</span></div></div>
   <div class="acc" id="tkA"></div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -269,9 +270,11 @@ for(const s of stands){
 /* suites, esquinas y pantalla */
 const glass=lam(0x1c2036);box(4,3.2,16.6,glass,[-49.4,5.4,-43.7],true,true);box(9,7,9,glass,[-45,3.5,-60.5],true,true);box(8,3,10,white,[-45,8.5,-60.5]);
 box(9,8,14,white,[41,4,-63]);box(8,6,9,white,[47,3,60]);
-const scr=tex(1024,400,(g,w,h)=>{g.fillStyle='#17060e';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.textAlign='center';g.font='700 150px Lexend,sans-serif';g.fillText('SAP 0 - 0 CAR',w/2,190);g.fillStyle='#ffc21a';g.font='600 84px Lexend,sans-serif';g.fillText('GRAN FINAL',w/2,320)});
+const scr=tex(1024,400,(g,w,h)=>{g.fillStyle='#17060e';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.textAlign='center';g.font='700 150px Lexend,sans-serif';g.fillText('0 - 0',w/2,190);g.fillStyle='#ffc21a';g.font='600 84px Lexend,sans-serif';g.fillText('GRAN FINAL',w/2,320)});
+/* escudos de la pantalla: se pintan cuando terminan de cargar */
+['saprissa','cartagines'].forEach((q,i)=>{const im=new Image();im.onload=()=>{const g=scr.image.getContext('2d'),x=i?764:40;g.fillStyle='#fff';g.beginPath();g.roundRect(x,40,220,220,28);g.fill();g.drawImage(im,x+16,56,188,188);scr.needsUpdate=true;dirty=true};im.src='escudos/'+q+'.png'});
 mesh(new T.PlaneGeometry(20,7.8),new T.MeshBasicMaterial({map:scr}),[0,13.4,-71.3],false);box(21,8.8,.7,dark,[0,13.4,-71.8],true,true);for(const x of[-8,8])box(.6,10,.6,steel,[x,5,-72]);
-{const t=tex(2048,220,(g,w,h)=>{g.fillStyle='#7c1640';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.textAlign='center';g.font='700 190px Lexend,sans-serif';g.fillText('L A   C U E V A',w/2,176)});const p=mesh(new T.PlaneGeometry(70,7.5),lam(0xffffff,{map:t}),[0,5,75.95],false)}
+{const t=tex(2048,220,(g,w,h)=>{g.fillStyle='#7c1640';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.textAlign='center';g.font='700 140px Lexend,sans-serif';g.fillText('ESTADIO RICARDO SAPRISSA',w/2,160,w-80)});const p=mesh(new T.PlaneGeometry(70,7.5),lam(0xffffff,{map:t}),[0,5,75.95],false)}
 
 
 /* Banquillos */
@@ -562,7 +565,7 @@ let au=null;$('son').onclick=()=>{const on=$('son').getAttribute('aria-pressed')
 /* ---------- Mensajes de la página anfitriona ---------- */
 addEventListener('message',e=>{if(!host||e.origin!==host||e.source!==parent||!e.data)return;const d=e.data;
   if(d.tipo==='cueva:precios')for(const k in d.precios||{})if(CAT[k]&&Number.isFinite(+d.precios[k]))CAT[k].price=+d.precios[k];
-  if(d.tipo==='cueva:disponibilidad'&&Array.isArray(d.ocupados)){real=true;$('nota').textContent='Las medidas y la sombra son aproximadas.';for(const b of blocks)for(const s of b.seats)s.sold=false;
+  if(d.tipo==='cueva:disponibilidad'&&Array.isArray(d.ocupados)){real=true;$('nota').textContent='Prototipo no oficial. Medidas y sombra aproximadas.';for(const b of blocks)for(const s of b.seats)s.sold=false;
     for(const[k,f,a]of d.ocupados){const b=porClave[k],r=String(f).charCodeAt(0)-65;if(b&&r>=0&&r<b.rows&&a>0&&a<=b.cols)b.seats[r*b.cols+a-1].sold=true}
     if(sel&&B&&Array.from({length:sel.k},(_,i)=>B.seats[sel.r*B.cols+sel.c+i]).some(s=>s.sold)){$('tk').hidden=true;aBloque(B);say('Esos asientos se acaban de ocupar. Elegí otros.')}}
   if(mode!=='load'){paint();ui();ponPins()}});

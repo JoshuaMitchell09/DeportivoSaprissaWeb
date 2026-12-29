@@ -1,6 +1,7 @@
 # La Cueva en 3D: cómo integrarlo
 
 - `index.html`: el mapa 3D. Funciona solo o incrustado.
+- `escudos/`: escudos de los equipos. Tiene que ir junto a `index.html`.
 - `cueva-embed.js`: lo que la boletería agrega a su página.
 - `ejemplo.html`: página anfitriona de prueba, con un carrito de mentira.
 
@@ -8,7 +9,7 @@
 En esta carpeta: `python3 -m http.server 8000`, y abrir http://localhost:8000/ejemplo.html
 
 ## Integrarlo
-1. Subir `index.html` y `cueva-embed.js` a un hosting propio (Cloudflare Pages, por ejemplo).
+1. Subir `index.html`, `cueva-embed.js` y la carpeta `escudos/` a un hosting propio (Cloudflare Pages, por ejemplo).
 2. Revisar la lista `PERMITIDOS` en `index.html`: solo esos dominios pueden usarlo incrustado.
 3. En la página de boletería, poner un `<div>` y el script (el uso está comentado en `cueva-embed.js`).
 
@@ -24,3 +25,6 @@ En esta carpeta: `python3 -m http.server 8000`, y abrir http://localhost:8000/ej
 
 ## Nota
 El mapa carga Three.js y la tipografía desde cdn.jsdelivr.net y Google Fonts. Si el sitio tiene política CSP, hay que permitirlos dentro del iframe.
+
+## Escudos
+Imágenes de [FootyLogos.com](https://www.footylogos.com/). Los escudos pertenecen a sus respectivos clubes.

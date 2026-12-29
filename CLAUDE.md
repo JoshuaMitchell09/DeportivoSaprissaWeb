@@ -7,6 +7,7 @@ Responder en español de Costa Rica (voseo). Los textos de la interfaz también 
 - `index.html`: toda la aplicación (HTML, CSS y un módulo JS). Sin paso de build.
 - `cueva-embed.js`: cargador para la página anfitriona (iframe + postMessage).
 - `ejemplo.html`: página anfitriona de prueba.
+- `escudos/`: escudos de los dos equipos, en PNG de 320 px (fuente: FootyLogos.com).
 - `README.md`: guía de integración.
 
 ## Correrlo
@@ -32,7 +33,8 @@ Three.js 0.160.0 y addons llegan por import map desde cdn.jsdelivr.net.
 - Simulado: disponibilidad. Aproximado: medidas, numeración, sombra y qué sectores son preferenciales. Inventado: interior de los palcos.
 
 ## Reglas
-- Sin escudos ni logos oficiales mientras el club no dé permiso. Mantener el aviso de prototipo no oficial.
+- Escudos: se usan los de Saprissa y Cartaginés (`escudos/`). El dueño del proyecto indicó el 28 de diciembre de 2026 que tiene permiso de UNAFUT. No agregar otros logos sin permiso.
+- Mantener el aviso de prototipo no oficial mientras el club no lo haga suyo.
 - El boleto debe decir MUESTRA y no llevar código de barras ni QR.
 - No pedir datos de pago: la compra se hace en la boletería oficial.
 
