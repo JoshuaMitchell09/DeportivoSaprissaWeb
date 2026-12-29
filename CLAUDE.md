@@ -6,6 +6,7 @@ Responder en español de Costa Rica (voseo). Los textos de la interfaz también 
 ## Archivos
 - `index.html`: toda la aplicación (HTML, CSS y un módulo JS). Sin paso de build.
 - `tibas.js`: datos de OpenStreetMap (calles, edificios, ríos, zonas verdes y parqueos) en metros, con la cancha en 0,0 y girados para alinearla. Licencia ODbL: no quitar el crédito visible.
+- `texturas/`: fotos de zacate, asfalto, concreto, lámina y terreno, reducidas a 512 px (Poly Haven, CC0). Los archivos `-relieve` solo se bajan en pantallas anchas.
 - `cueva-embed.js`: cargador para la página anfitriona (iframe + postMessage).
 - `ejemplo.html`: página anfitriona de prueba.
 - `escudos/`: escudos de los dos equipos, en PNG de 320 px (fuente: FootyLogos.com).
@@ -24,6 +25,8 @@ Three.js 0.160.0 y addons llegan por import map desde cdn.jsdelivr.net.
 - `carta()` dibuja la vista previa de una butaca; `entrada()` el boleto; `aLuz()` el rayo final.
 - Ciudad: `ocup` marca dónde no se construye, `casas` se acomodan a lo largo de cada calle, `piso()` da la altura (cañón del Virilla) y `suelo()` pinta el terreno. En pantallas angostas (`chico`) se dibuja menos.
 - `grano()` agrega variación por píxel a un material; con hojas recorta el borde de las copas.
+- `conFoto()` aplica una textura de `texturas/` a un material según la posición en el mundo. Solo modula el color que ya tiene; si las fotos no cargan (`listaF`), queda el acabado dibujado por código. `plano:true` para superficies horizontales: es más liviano.
+- `cam.near` crece con la altura (en `apply()`): con un valor fijo salen líneas oscuras sobre la cancha desde lejos.
 - `sunAt()` calcula la posición del sol en Tibás el 3 de enero; `sunInfo()` revisa si algo tapa el sol o la lluvia.
 - `light()` maneja cielo, sol y focos según `mins` (minutos desde medianoche).
 - `lam()` da material con reflejo en pantallas anchas (`fino`) y uno liviano en celular; `reflejo()` saca los reflejos del cielo. `ao` (sombreado de esquinas) solo va en `fino` y se apaga solo si los vuelos van lentos.

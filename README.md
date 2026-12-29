@@ -3,6 +3,7 @@
 - `index.html`: el mapa 3D. Funciona solo o incrustado.
 - `escudos/`: escudos de los equipos. Tiene que ir junto a `index.html`.
 - `tibas.js`: datos del barrio. También va junto a `index.html`.
+- `texturas/`: fotos de materiales. También va junto a `index.html`.
 - `cueva-embed.js`: lo que la boletería agrega a su página.
 - `ejemplo.html`: página anfitriona de prueba, con un carrito de mentira.
 
@@ -10,7 +11,7 @@
 En esta carpeta: `python3 -m http.server 8000`, y abrir http://localhost:8000/ejemplo.html
 
 ## Integrarlo
-1. Subir `index.html`, `tibas.js`, `cueva-embed.js` y la carpeta `escudos/` a un hosting propio (Cloudflare Pages, por ejemplo).
+1. Subir `index.html`, `tibas.js`, `cueva-embed.js` y las carpetas `escudos/` y `texturas/` a un hosting propio (Cloudflare Pages, por ejemplo).
 2. Revisar la lista `PERMITIDOS` en `index.html`: solo esos dominios pueden usarlo incrustado.
 3. En la página de boletería, poner un `<div>` y el script (el uso está comentado en `cueva-embed.js`).
 
@@ -33,3 +34,6 @@ Imágenes de [FootyLogos.com](https://www.footylogos.com/). Los escudos pertenec
 
 ## Mapa de Tibás
 Calles, río y edificios: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL. El crédito tiene que seguir visible en el mapa.
+
+## Texturas
+De [Poly Haven](https://polyhaven.com), licencia CC0: corrugated_iron_02, concrete_wall_008, asphalt_02, leafy_grass y aerial_grass_rock, reducidas y retocadas.
