@@ -33,6 +33,7 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 .et{display:inline-flex;align-items:stretch;background:#fff;color:var(--ink);border-radius:20px;font-size:14px;font-weight:500;overflow:hidden;white-space:nowrap;line-height:1.2}
 .et span,.et b{padding:8px 12px}.et b{background:var(--oro);font-weight:700}
 h1{margin:0;font-size:clamp(34px,5.4vw,68px);line-height:1;font-weight:800;letter-spacing:-.025em;text-wrap:balance;max-width:11em;text-shadow:0 2px 26px rgba(24,3,12,.5);transition:opacity .35s,transform .5s}
+h1.chica{font-size:clamp(24px,2.6vw,34px);max-width:none}
 h1.sale{opacity:0;transform:translateY(16px)}
 #sub{margin:10px 0 0;font-size:16px;max-width:34em;text-shadow:0 1px 10px rgba(24,3,12,.8)}#sub:empty{display:none}
 .acc{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
@@ -58,7 +59,7 @@ h1.sale{opacity:0;transform:translateY(16px)}
 .nota{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:13px;line-height:1.2;opacity:.85}
 #aviso{position:absolute;left:50%;top:80px;transform:translateX(-50%);background:var(--oro);color:var(--ink);border-radius:20px;padding:9px 18px;font-weight:500;text-align:center;font-size:15px}#aviso:empty{display:none}
 #msg{position:fixed;inset:0;display:grid;place-items:end center;padding:0 24px 16vh;text-align:center;pointer-events:none}
-@media(max-width:760px){.ui{padding:12px 14px}.abajo{left:14px;right:14px;bottom:50px;flex-direction:column;align-items:stretch;gap:14px}h1{font-size:36px}#sub{font-size:15px;margin-top:6px}.acc{justify-content:stretch}.acc .cta{flex:1 1 auto;padding:0 14px}.miga{margin-bottom:9px}.lado{right:14px;top:66px;width:108px;gap:8px}#mini{width:86px;height:86px;border-width:2px}.prev{width:86px}.prev:nth-of-type(n+2){display:none}.hora{width:100%}.hora button{flex:1;padding:0 4px}.vs{font-size:15px}.nota{bottom:9px;padding:0 14px;font-size:12px}.et{font-size:13px}#pins .et:not(.num){font-size:12px}#pins .et:not(.num) span,#pins .et:not(.num) b{padding:9px 7px}#aviso{width:calc(100% - 28px);top:64px}}
+@media(max-width:760px){h1.chica{font-size:24px!important}.ui{padding:12px 14px}.abajo{left:14px;right:14px;bottom:50px;flex-direction:column;align-items:stretch;gap:14px}h1{font-size:36px}#sub{font-size:15px;margin-top:6px}.acc{justify-content:stretch}.acc .cta{flex:1 1 auto;padding:0 14px}.miga{margin-bottom:9px}.lado{right:14px;top:66px;width:108px;gap:8px}#mini{width:86px;height:86px;border-width:2px}.prev{width:86px}.prev:nth-of-type(n+2){display:none}.hora{width:100%}.hora button{flex:1;padding:0 4px}.vs{font-size:15px}.nota{bottom:9px;padding:0 14px;font-size:12px}.et{font-size:13px}#pins .et:not(.num){font-size:12px}#pins .et:not(.num) span,#pins .et:not(.num) b{padding:9px 7px}#aviso{width:calc(100% - 28px);top:64px}}
 </style>
 <canvas id="gl" aria-label="Recorrido 3D del estadio"></canvas>
 <div class="sombra"></div>
@@ -614,7 +615,7 @@ function light(){
   R3.shadowMap.needsUpdate=true;if(!tiempo||Math.abs(mins-ultR)>6){ultR=mins;reflejo()}dirty=true;
 }
 const ray=new T.Raycaster();
-const ojo=b=>b.barra?1.52:1.24,eyeOf=()=>{const s=sel.b.seats[sel.r*sel.b.cols+sel.c+Math.floor((sel.k-1)/2)];return v3(s.x,s.y+ojo(sel.b),s.z)};
+const ojo=b=>b.barra?1.52:1.2,eyeOf=()=>{const s=sel.b.seats[sel.r*sel.b.cols+sel.c+Math.floor((sel.k-1)/2)];return v3(s.x,s.y+ojo(sel.b),s.z)};
 function sunInfo(){
   const e=eyeOf(),st=[];for(let m=960;m<=1065;m+=5){const{al,v}=sunAt(m);if(al<.01){st.push(0);continue}ray.set(e,v);ray.far=300;st.push(ray.intersectObjects(occl,false).length?0:1)}
   ray.set(e,v3(0,1,0));const roof=ray.intersectObjects(occl,false).length>0,a=st.indexOf(1);ray.far=Infinity;
@@ -696,11 +697,15 @@ function frame(t){requestAnimationFrame(frame);if(document.hidden)return;
 function pinta(){show((mode==='seat'&&crowd)||mode==='hero');comp.render();mueve()}
 
 /* ---------- Vista previa de una butaca ---------- */
-const PW=300,PH=188,rt=new T.WebGLRenderTarget(PW,PH,{type:T.UnsignedByteType,colorSpace:T.SRGBColorSpace,samples:4}),pc=new T.PerspectiveCamera(56,PW/PH,.3,6000),buf=new Uint8Array(PW*PH*4),ctx=$('carta').querySelector('canvas').getContext('2d');
+const PW=300,PH=188,rt=new T.WebGLRenderTarget(PW,PH,{type:T.UnsignedByteType,colorSpace:T.SRGBColorSpace,samples:4}),pc=new T.PerspectiveCamera(46.5,PW/PH,.3,6000),buf=new Uint8Array(PW*PH*4),ctx=$('carta').querySelector('canvas').getContext('2d');
 let car=null;
-const mira=(b,s)=>{const e=v3(s.x,s.y+ojo(b),s.z);return{e,yaw:Math.atan2(e.x,e.z*.72),pit:-Math.atan2(e.y-1,Math.hypot(e.x,e.z*.72))*.82}};
+/* Lente de la butaca: 69 grados en el lado largo de la pantalla, como la cámara principal de un celular. Más abierto encoge la cancha */
+const lente=a=>2*Math.atan(Math.tan(34.5*Math.PI/180)/Math.max(a,1))*180/Math.PI;
+/* Mira al centro exacto de la cancha. La inclinación sale de la altura: la línea más cercana queda siempre a la misma altura de la pantalla (k: 0 = centro, 1 = borde de abajo) */
+const mira=(b,s,f,k)=>{const e=v3(s.x,s.y+ojo(b),s.z),L=Math.hypot(e.x,e.z),cerca=L*Math.max(1-34/Math.max(34,Math.abs(e.x)),1-52.5/Math.max(52.5,Math.abs(e.z))),m=Math.tan(f*Math.PI/360);
+  return{e,yaw:Math.atan2(e.x,e.z),pit:Math.min(-.03,Math.max(.07-f*Math.PI/360,Math.atan(m*k)-Math.atan2(e.y,cerca)))}};
 function carta(b,s,toque){if(!s){if(car){car=null;$('carta').hidden=true}return}
-  if(car!==s){car=s;const{e,yaw,pit}=mira(b,s);pc.position.copy(e);pc.lookAt(e.x-Math.sin(yaw)*Math.cos(pit)*9,e.y+Math.sin(pit)*9,e.z-Math.cos(yaw)*Math.cos(pit)*9);
+  if(car!==s){car=s;const{e,yaw,pit}=mira(b,s,pc.fov,.85);pc.position.copy(e);pc.lookAt(e.x-Math.sin(yaw)*Math.cos(pit)*9,e.y+Math.sin(pit)*9,e.z-Math.cos(yaw)*Math.cos(pit)*9);
     const o=roofM.opacity;veil(1);show(true);R3.setRenderTarget(rt);R3.render(scene,pc);R3.readRenderTargetPixels(rt,0,0,PW,PH,buf);R3.setRenderTarget(null);veil(o);show(false);
     const im=ctx.createImageData(PW,PH);for(let y=0;y<PH;y++)im.data.set(buf.subarray((PH-1-y)*PW*4,(PH-y)*PW*4),y*PW*4);ctx.putImageData(im,0,0);
     const c=$('carta');c.querySelector('span').textContent='Fila '+row(s.r)+', asiento '+(s.c+1);c.querySelector('b').textContent=fmt(CAT[b.cat].price);c.hidden=false;dirty=true}
@@ -747,7 +752,7 @@ function aBloque(b){Z=b.zone;B=b;sel=null;orb.t.set(...b.center);orb.yaw=Math.at
 function run(b,r,c,k){let best=null;for(let a=0;a<=b.cols-k;a++){let ok=true;for(let i=0;i<k;i++)if(b.seats[r*b.cols+a+i].sold){ok=false;break}if(ok){const d=c>=a&&c<a+k?Math.abs(a+(k-1)/2-c)*.1:Math.min(Math.abs(a-c),Math.abs(a+k-1-c));if(!best||d<best[1])best=[a,d]}}return best}
 function pick(b,r,c){let f=run(b,r,c,n),k=n;const inside=f&&c>=f[0]&&c<f[0]+n;if(!f){k=1;f=[c]}const antes=mode;
   Z=b.zone;B=b;sel={b,r,c:f[0],k};foto='';say(k<n?'En la fila '+row(r)+' no quedan '+n+' lugares seguidos. Te mostramos uno solo.':!inside?'Te corrimos en la misma fila para que queden juntos.':'');
-  const e=eyeOf(),m=mira(b,{x:e.x,y:e.y-ojo(b),z:e.z}),ver=()=>{look.yaw=m.yaw;look.pit=m.pit;look.fov=asp<1?72:58;aHora(momento,1900);etapa('seat',1900)};
+  const e=eyeOf(),f0=lente(asp),m=mira(b,{x:e.x,y:e.y-ojo(b),z:e.z},f0,asp<1?.22:.8),ver=()=>{look.yaw=m.yaw;look.pit=m.pit;look.fov=f0;aHora(momento,1900);etapa('seat',1900)};
   if(b.cat==='palco'&&antes!=='seat'){ponSala(b);etapa('lounge',1500,()=>setTimeout(()=>mode==='lounge'&&ver(),calm?500:1300))}else ver()}
 function best(list){let o=null;for(const b of list)for(let r=0;r<b.rows;r++){const f=run(b,r,(b.cols-1)/2,n);if(!f)continue;const s=b.seats[r*b.cols+f[0]+(n>>1)],side=b.d[0]!==0,sc=(side?Math.abs(s.z):Math.abs(s.x))+Math.abs(s.y-(b.zone.startsWith('Sombra')?b.center[1]:side?3.6:7))*2.2+f[1];if(!o||sc<o.sc)o={sc,b,r,c:f[0]}}
   if(o)pick(o.b,o.r,o.c);else say('No quedan '+n+' lugares juntos ahí. Probá con menos personas u otro sector.')}
@@ -760,6 +765,7 @@ const et=(a,b)=>{const e=document.createElement('span');e.className='et';e.inner
 const lugares=()=>'Fila '+row(sel.r)+(sel.k>1?', asientos '+(sel.c+1)+(sel.k===2?' y ':' a ')+(sel.c+sel.k):', asiento '+(sel.c+1));
 let tPrev='';
 function ui(){const m=mode,T1={hero:'Tu lugar en la final',map:'Elegí tu localidad',sector:'Elegí tu sector',block:'Elegí tu butaca',lounge:'Pasá adelante',seat:B&&B.cat==='palco'?'Tu vista desde el palco':'Así se ve desde tu lugar',luz:sel&&sel.k>1?'Esa luz son ustedes':'Esa luz sos vos'}[m]||'';
+  $('tit').classList.toggle('chica',m==='seat');
   if(T1!==tPrev){tPrev=T1;const h=$('tit');if(calm)h.textContent=T1;else{h.classList.add('sale');setTimeout(()=>{h.textContent=tPrev;h.classList.remove('sale')},360)}}
   const pr=B?CAT[B.cat].price:0,rg=Z?[...new Set(deZona().map(b=>CAT[b.cat].price))].sort((a,b)=>a-b):[];
   $('sub').textContent=m==='hero'?'Saprissa vs. Cartaginés, domingo 3 de enero de 2027, 4:00 p.m.':m==='block'?(real?'':'Las butacas amarillas están libres.'):m==='sector'?(matchMedia('(hover:hover)').matches?'':'Deslizá para recorrer la gradería.'):'';

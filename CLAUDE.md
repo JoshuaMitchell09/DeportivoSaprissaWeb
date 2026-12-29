@@ -23,6 +23,7 @@ Three.js 0.160.0 y addons llegan por import map desde cdn.jsdelivr.net.
 - `CAT`: localidades y precios. `blocks`: sectores con sus butacas. `stands`: graderías. Unidades en metros; x = este, z = sur, centro de la cancha en 0,0.
 - Sectores: `LETRAS` da la letra oficial de cada uno (`b.l`, lo que ve la gente); `b.n` es el número interno de la clave (`sombra-oeste-7`). Sombra Este son dos zonas: `Sombra Este nivel 1` y `nivel 2`. El Club Morado tiene Platea 1, Platea 2 (324 butacas, dato publicado) y Barra (`b.barra`, banquillos).
 - `ojo()` es la altura de los ojos: más alta en la Barra. Si se agrega algo cerca de una tribuna, revisar que no tape la cancha.
+- Vista de la butaca: `lente()` usa 69 grados en el lado largo de la pantalla (cámara principal de un celular) y `mira()` apunta al centro exacto de la cancha, con la inclinación calculada según la altura. No abrir más el lente: encoge la cancha desde las filas altas.
 - Etapas (`mode`): load, hero, map, sector, block, lounge (solo palcos), seat, luz. `etapa()` cambia de una a otra, `pose()` da la cámara de cada una y `fly()` anima.
 - `pick()` elige asientos juntos; `run()` busca lugares seguidos; `best()` el mejor lugar.
 - `carta()` dibuja la vista previa de una butaca; `entrada()` el boleto; `aLuz()` el rayo final.
