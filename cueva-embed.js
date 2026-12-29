@@ -144,8 +144,9 @@
     const L = a.sampleRate, m = a.createGain(), com = a.createDynamicsCompressor(), sec = a.createGain(), rev = a.createConvolver(), hum = a.createGain(), N = f => 440 * Math.pow(2, (f - 69) / 12);
     com.threshold.value = -16; com.ratio.value = 5; com.attack.value = .004; com.release.value = .22; m.gain.value = VOL; hum.gain.value = .42; sec.connect(com); sec.connect(rev); rev.connect(hum).connect(com); com.connect(m).connect(lim).connect(a.destination);
     const ir = a.createBuffer(2, L * 3.2, L), ru = a.createBuffer(1, L * 2, L); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let q = 0; for (let i = 0; i < d.length; i++) { q = .55 * q + .45 * (Math.random() * 2 - 1); d[i] = q * Math.pow(1 - i / d.length, 2.6) } } { const d = ru.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1 } rev.buffer = ir;
-    const env = (t, p, at, du, re) => { const g = a.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(p, t + at); g.gain.setValueAtTime(p, t + Math.max(at, du)); g.gain.exponentialRampToValueAtTime(.0004, t + Math.max(at, du) + re); g.connect(sec); return g };
-    const vivos = new Set(), nota = (tipo, f, t, du, salida, des = 0) => { const o = a.createOscillator(); o.type = tipo; o.frequency.value = f; o.detune.value = des; o.connect(salida); o.start(t); o.stop(t + du); vivos.add(o); o.onended = () => vivos.delete(o); return o };
+    const env = (t, p, at, du, re) => { const g = a.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(p, t + at); g.gain.setValueAtTime(p, t + Math.max(at, du)); g.gain.exponentialRampToValueAtTime(.0004, t + Math.max(at, du) + re); g.connect(bus); return g };
+    const vivos = new Set(), tun = a.createGain(); tun.connect(sec); let bus = tun; /* tun: lo del túnel, programado con anticipación; se calla en el golpe */
+    const nota = (tipo, f, t, du, salida, des = 0) => { const o = a.createOscillator(); o.type = tipo; o.frequency.value = f; o.detune.value = des; o.connect(salida); o.start(t); o.stop(t + du); vivos.add(o); o.onended = () => vivos.delete(o); return o };
     const filtro = (tipo, f, q, sal) => { const x = a.createBiquadFilter(); x.type = tipo; x.frequency.value = f; x.Q.value = q; x.connect(sal); return x };
     const tambor = (t, v, f = 62) => { const o = nota('sine', f * 2.1, t, 1.3, env(t, v, .003, .05, 1)); o.frequency.setValueAtTime(f * 2.3, t); o.frequency.exponentialRampToValueAtTime(f * .72, t + .16); ruido(t, v * .55, .001, .09, 'lowpass', 900) };
     const ruido = (t, v, at, re, tipo, f, f2) => { const n = a.createBufferSource(); n.buffer = ru; n.loop = true; const x = filtro(tipo, f, .7, env(t, v, at, at, re)); if (f2) x.frequency.exponentialRampToValueAtTime(f2, t + at + re); n.connect(x); n.start(t); n.stop(t + at + re + .1); vivos.add(n); n.onended = () => vivos.delete(n) };
@@ -159,7 +160,7 @@
     nota('sawtooth', N(26), t0, 60, filtro('lowpass', 170, .6, (() => { const g = a.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.26, t0 + 1.4); g.connect(sec); tension = g; return g })()), -5); nota('sawtooth', N(38), t0, 60, filtro('lowpass', 240, .6, tension), 6);
     ruido(t0, .22, .5, .5, 'lowpass', 300, 90); tambor(t0 + .02, .95, 50);
     const agenda = () => {
-      const hasta = a.currentTime + (sale ? 1e9 : .35);
+      const hasta = a.currentTime + (sale ? 1e9 : golpe ? 1 : 12);
       while (prox < hasta) {
         if (!golpe) { const k = Math.min(1, paso / 20); if (paso > 3) cuerda(OST[paso % 8], prox, P, .05 + .11 * k, 500 + 1500 * k); if (paso % 4 === 0) { tambor(prox, .55 + .35 * k); if (paso % 8 === 4) tambor(prox + P * .75, .35, 74) } paso++; prox += P; if (sale && prox > t0 + sale - .02) return sal(t0 + sale) }
         else {
@@ -172,7 +173,7 @@
         }
       }
     };
-    const sal = g => { golpe = g; tension.gain.cancelScheduledValues(g - .9); tension.gain.setValueAtTime(.26, Math.max(a.currentTime, g - .9)); tension.gain.linearRampToValueAtTime(.42, g - .05); tension.gain.linearRampToValueAtTime(0, g + .3);
+    const sal = g => { golpe = g; bus = sec; tun.gain.setValueAtTime(1, Math.max(a.currentTime, g - .03)); tun.gain.linearRampToValueAtTime(0, g + .02); tension.gain.cancelScheduledValues(g - .9); tension.gain.setValueAtTime(.26, Math.max(a.currentTime, g - .9)); tension.gain.linearRampToValueAtTime(.42, g - .05); tension.gain.linearRampToValueAtTime(0, g + .3);
       ruido(Math.max(a.currentTime, g - 1), .3, .97, .12, 'bandpass', 500, 6500);
       metal([26, 38, 45, 50], g, 1.9, .95, 2600); tambor(g, 1.25, 46); tambor(g + .02, 1, 60); const s = nota('sine', 58, g, 2.8, env(g, .9, .01, .3, 2.2)); s.frequency.exponentialRampToValueAtTime(29, g + 1.8); ruido(g, .34, .004, 3, 'highpass', 2600);
       ruido(g, .2, .7, 4.5, 'bandpass', 850); /* tribuna */
@@ -183,10 +184,10 @@
   /* op.musica: archivo propio (con licencia) en vez de la partitura; op.musicaGolpe: segundo del archivo que cae justo al salir a la cancha */
   function sonido(op) {
     try {
-      const guardado = (() => { try { return localStorage.getItem('cueva-sonido') } catch (e) { return null } })(); let mudo = guardado === 'no', nivel = 1, au, pt, a;
-      if (op.musica) { const G = op.musicaGolpe || 0, ini = Math.max(0, G - 4.45); au = new Audio(op.musica); au.preload = 'auto'; if (ini) au.currentTime = ini; au.volume = 0; au.play().catch(() => { }) }
+      const guardado = (() => { try { return localStorage.getItem('cueva-sonido') } catch (e) { return null } })(); let mudo = guardado === 'no', nivel = 1, va = 0, au, pt, a;
+      if (op.musica) { const G = op.musicaGolpe || 0, ini = Math.max(0, G - 4.45); au = new Audio(op.musica); au.preload = 'auto'; if (ini) au.currentTime = ini; au.volume = va = mudo ? 0 : .85; /* de una vez: el mapa traba el hilo unos segundos y no habría cómo subirlo */ au.play().catch(() => { }) }
       else { a = new (window.AudioContext || window.webkitAudioContext)(); a.resume(); pt = partitura(a) }
-      let va = 0, r = setInterval(() => { if (!au) return; const o = mudo ? 0 : nivel * .85; va += (o - va) * .16; au.volume = Math.max(0, Math.min(1, va)) }, 40); const pon = s => { if (pt) pt.vol(mudo ? 0 : nivel, s) }; pon(.01);
+      let r = setInterval(() => { if (!au) return; const o = mudo ? 0 : nivel * .85; va += (o - va) * .16; au.volume = Math.max(0, Math.min(1, va)) }, 40); const pon = s => { if (pt) pt.vol(mudo ? 0 : nivel, s) }; pon(.01);
       return {
         get mudo() { return mudo }, alterna() { mudo = !mudo; try { localStorage.setItem('cueva-sonido', mudo ? 'no' : 'si') } catch (e) { } pon(.12) },
         sal() { if (pt) pt.sal(); if (au && op.musicaGolpe) { const d = op.musicaGolpe - 1.02; const k = au.seekable; if (Math.abs(au.currentTime - d) > .12 && k.length && k.end(k.length - 1) > d) au.currentTime = d } setTimeout(() => { nivel = .5; pon(2) }, 24000) },

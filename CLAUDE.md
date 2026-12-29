@@ -10,6 +10,7 @@ Responder en español de Costa Rica (voseo). Los textos de la interfaz también 
 - `cueva-embed.js`: cargador para la página anfitriona (iframe + postMessage).
 - `ejemplo.html`: página anfitriona de prueba, con el mapa incrustado.
 - `prueba-boleteria.html`: club inventado con botones de boletería que abren el mapa por el túnel. No copiar ahí el diseño ni la marca del sitio oficial.
+- `entrada.html`: enlace que entra directo por el túnel, sin página previa. Si el navegador bloquea el sonido, muestra un solo botón. `entrada-privada.html` es la misma con la canción privada (no se sube).
 - `INTEGRACION.md`: instrucciones para quien administra saprissa.com (Webflow).
 - `escudos/`: escudos de los dos equipos, en PNG de 320 px (fuente: FootyLogos.com).
 - `README.md`: guía de integración.
@@ -40,7 +41,8 @@ Three.js 0.160.0 y addons llegan por import map desde cdn.jsdelivr.net.
 ## Integración
 - `Cueva.montar()` incrusta el mapa. `Cueva.boleteria()` lo abre a pantalla completa desde los enlaces de boletería: túnel (sombreador WebGL en un hilo aparte), destello y vuelo de salida. El sitio del club no se modifica.
 - `partitura()` toca la música original de la entrada (se genera en el momento; pasa por un limitador). `op.musica` permite un archivo propio.
-- `musica-privada/` y `prueba-privada.html` tienen música con derechos de autor para probar solo en esta computadora. Están en `.gitignore`: no subirlas nunca.
+- La carga del mapa traba el hilo principal unos 4 s: la música del túnel se programa por adelantado y el volumen se fija al arrancar, no con temporizadores.
+- `musica-privada/`, `prueba-privada.html` y `entrada-privada.html` tienen música con derechos de autor para probar solo en esta computadora. Están en `.gitignore`: no subirlas nunca.
 - Con `?entrada=tunel` el mapa se prepara oculto, avisa `cueva:preparado` y espera `cueva:entrar`; `entrarTunel()` hace el vuelo con `salidaP` y `salidaQ`. Si algo falla, la persona siempre tiene que poder llegar a la boletería.
 - Entra: `cueva:precios` y `cueva:disponibilidad` ([bloque, fila, asiento]). Sale: `cueva:listo` y `cueva:seleccion`.
 - `PERMITIDOS` limita qué dominios pueden incrustarlo. No relajar la revisión de `origin` y `source`.

@@ -9,7 +9,7 @@ Prueba en vivo, con un club inventado: https://joshuamitchell09.github.io/Deport
 2. Pegar esto y guardar:
 
 ```html
-<script src="https://joshuamitchell09.github.io/DeportivoSaprissaWeb/cueva-embed.js?v=2"></script>
+<script src="https://joshuamitchell09.github.io/DeportivoSaprissaWeb/cueva-embed.js?v=3"></script>
 <script>
   Cueva.boleteria({ url: 'https://joshuamitchell09.github.io/DeportivoSaprissaWeb/index.html' });
 </script>

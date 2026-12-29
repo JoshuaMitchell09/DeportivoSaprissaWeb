@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="es-CR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Boletería · La Cueva en 3D</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#0b0206;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+main{min-height:100%;display:grid;place-content:center;justify-items:center;text-align:center;gap:34px;padding:24px}main[hidden]{display:none}
+h1{font-size:clamp(54px,15vw,200px);line-height:.95;font-weight:800;letter-spacing:-.02em;margin:0;white-space:nowrap}
+a{background:#ffc21a;color:#23141b;font-weight:700;font-size:19px;padding:17px 38px;border-radius:32px;text-decoration:none}
+:focus-visible{outline:3px solid #fff;outline-offset:4px}p{margin:0;font-size:14px;color:#c9b3bd}
+</style></head><body>
+<main id="puerta" hidden><h1>LA CUEVA</h1><a id="entrar" href="https://boleteriamorada.com/">Entrar a la boletería</a><p>Prototipo no oficial</p></main>
+<noscript><a href="https://boleteriamorada.com/">Ir a la boletería</a></noscript>
+<script src="cueva-embed.js?v=3"></script>
+<script>
+Cueva.boleteria({enlaces:'#entrar'});
+/* Entra solo por el túnel. Los navegadores no dejan sonar música sin un toque: si está bloqueada, se muestra un único botón. */
+(async()=>{
+  const puerta=document.getElementById('puerta'),entrar=document.getElementById('entrar');
+  let suena=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(!suena)try{const a=new AudioContext();await Promise.race([a.resume(),new Promise(r=>setTimeout(r,350))]);suena=a.state==='running';a.close()}catch(e){}
+  if(suena)entrar.click();
+  setTimeout(()=>{puerta.hidden=false;if(!suena)entrar.focus({preventScroll:true})},suena?900:0);
+})();
+</script>
+</body></html>
