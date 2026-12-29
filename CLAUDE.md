@@ -24,7 +24,10 @@ Three.js 0.160.0 y addons llegan por import map desde cdn.jsdelivr.net.
 - Sectores: `LETRAS` da la letra oficial de cada uno (`b.l`, lo que ve la gente); `b.n` es el número interno de la clave (`sombra-oeste-7`). Sombra Este son dos zonas: `Sombra Este nivel 1` y `nivel 2`. El Club Morado tiene Platea 1, Platea 2 (324 butacas, dato publicado) y Barra (`b.barra`, banquillos).
 - `ojo()` es la altura de los ojos: más alta en la Barra. Si se agrega algo cerca de una tribuna, revisar que no tape la cancha.
 - Vista de la butaca: `lente()` usa 69 grados en el lado largo de la pantalla (cámara principal de un celular) y `mira()` apunta al centro exacto de la cancha, con la inclinación calculada según la altura. No abrir más el lente: encoge la cancha desde las filas altas.
-- Etapas (`mode`): load, hero, map, sector, block, lounge (solo palcos), seat, luz. `etapa()` cambia de una a otra, `pose()` da la cámara de cada una y `fly()` anima.
+- Sol Norte y Sol Sur (`b.libre`): gradería de cemento sin asientos numerados; se paga y se escoge campo al llegar. `seats` ahí son solo puntos para ver la cancha: nunca salen vendidos y la selección va con `libre:true`, `fila:null` y `cantidad`. La gente se sienta sobre la grada (`s.e`, `ojo()`).
+- Malla de metal frente a los dos Soles (`MALLA`, `FZ`): dato del dueño del proyecto, tapa la vista a por lo menos las primeras cuatro gradas. La altura (3,3 m) sale de ese dato; confirmarla con el club.
+- Recorrido libre: `explora()` da la cámara, `ANG` los ángulos fijos, `alturaEn()` evita meterse en las tribunas, `corre()` desplaza y `mover()` suaviza. `anda()` cambia de fila o de lugar desde la butaca.
+- Etapas (`mode`): load, hero, map, sector, block, lounge (solo palcos), seat, luz, y explorar (recorrido libre). `etapa()` cambia de una a otra, `pose()` da la cámara de cada una y `fly()` anima.
 - `pick()` elige asientos juntos; `run()` busca lugares seguidos; `best()` el mejor lugar.
 - `carta()` dibuja la vista previa de una butaca; `entrada()` el boleto; `aLuz()` el rayo final.
 - Ciudad: `ocup` marca dónde no se construye, `casas` se acomodan a lo largo de cada calle, `piso()` da la altura (cañón del Virilla) y `suelo()` pinta el terreno. En pantallas angostas (`chico`) se dibuja menos.
