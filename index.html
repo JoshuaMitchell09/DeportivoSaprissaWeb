@@ -666,15 +666,21 @@ const pose=()=>{
   if(mode==='sector')return sector();
   if(mode==='lounge'){const s=B.d[0],z=B.center[2];return{p:v3(s*(asp<1?43.4:45.6),7.75,z),q:v3(s*56,7.1,z),f:asp<1?58:50}}
   if(mode==='seat'){const p=eyeOf(),d=v3(-Math.sin(look.yaw)*Math.cos(look.pit),Math.sin(look.pit),-Math.cos(look.yaw)*Math.cos(look.pit));return{p,q:p.clone().addScaledVector(d,40),f:look.fov}}
-  if(mode==='explorar')return explora();
+  if(mode==='explorar')return auto?toma(autoT):explora();
   return{p:v3(orb.t.x+Math.sin(orb.yaw)*Math.sin(orb.pol)*orb.r,orb.t.y+Math.cos(orb.pol)*orb.r,orb.t.z+Math.cos(orb.yaw)*Math.sin(orb.pol)*orb.r),q:orb.t.clone(),f:40}};
 /* Recorrido libre: la cámara gira, se acerca y se desplaza sin meterse dentro de las tribunas ni bajo el suelo */
 const alturaEn=(x,z)=>{let h=0;for(const s of stands){const u=s.d[0]?x*s.d[0]:z*s.d[1],l=(s.d[0]?z:x)-s.mid,D=s.rows*s.tread;if(Math.abs(l)<s.len/2+1&&u>s.front-1&&u<s.front+D+4)h=Math.max(h,s.y+Math.min(s.rows,Math.max(0,Math.ceil((u-s.front)/s.tread)))*s.rise)}return h};
 function explora(){const p=v3(orb.t.x+Math.sin(orb.yaw)*Math.sin(orb.pol)*orb.r,orb.t.y+Math.cos(orb.pol)*orb.r,orb.t.z+Math.cos(orb.yaw)*Math.sin(orb.pol)*orb.r);
   p.y=Math.max(p.y,1.7+alturaEn(p.x,p.z));if(Math.abs(p.x)>45&&Math.abs(p.x)<71&&Math.abs(p.z)<57&&p.y>21)p.y=Math.max(p.y,33);return{p,q:orb.t.clone(),f:asp<1?58:46}}
 const ANG={'Aérea':[.42,.86,215,0,4,0],'Norte':[Math.PI,1.36,92,0,2,8],'Sur':[0,1.36,98,0,2,-8],'Este':[Math.PI/2,1.3,62,-6,2,0],'Oeste':[-Math.PI/2,1.3,62,6,2,0],'Esquina':[.72,1.2,100,-4,2,-4],'Cancha':[.5,1.53,34,0,3.2,0],'Fachada':[.12,1.44,82,0,6,76],'Desde arriba':[0,.03,230,0,0,0]};let ang='Aérea';
-function aAngulo(k,ms=1500){const a=ANG[k];ang=k;orb.yaw=a[0]+Math.round((orb.yaw-a[0])/6.28318)*6.28318;orb.pol=a[1];orb.r=a[2]*(asp<1&&a[2]>150?1.45:1);orb.t.set(a[3],a[4],a[5]);sigue=false;if(mode==='explorar'){ui();fly(ms)}}
-function aExplorar(){sel=null;B=null;Z=null;aAngulo('Aérea');if(mins!==OCASO)aHora(OCASO);etapa('explorar',2000)}
+function aAngulo(k,ms=1500){auto=false;const a=ANG[k];ang=k;orb.yaw=a[0]+Math.round((orb.yaw-a[0])/6.28318)*6.28318;orb.pol=a[1];orb.r=a[2]*(asp<1&&a[2]>150?1.45:1);orb.t.set(a[3],a[4],a[5]);sigue=false;if(mode==='explorar'){ui();fly(ms)}}
+/* Recorrido automático: toma continua en bucle. Cada punto: segundos hasta el siguiente, cámara y hacia dónde mira. Al tocar, la persona sigue desde ahí */
+const TOMA=[[4,15,15,150,0,7,76],[4,8,31,100,0,4,20],[4.5,0,13,44,0,4,-20],[5,-18,5.5,14,10,4,-30],[5,-25,6,-22,22,8,-8],[5,-4,8,-42,6,5,20],[5,23,7,-18,-40,9,0],[4.5,26,13,18,-22,4,-8],[4.5,8,38,50,0,2,0],[5,-62,72,112,0,2,0],[5,-150,76,20,0,3,0],[5,-100,84,-125,0,3,0],[5,55,74,-150,0,3,0],[5,150,62,-15,0,4,0],[5,115,42,112,0,5,25]],TOTAL=TOMA.reduce((a,q)=>a+q[0],0);let auto=false,autoT=0,espera=0;
+function toma(t){t%=TOTAL;let i=0;while(t>=TOMA[i][0])t-=TOMA[i++][0];const N=TOMA.length,g=k=>TOMA[(k+N)%N],a=g(i-1),b=g(i),c=g(i+1),d=g(i+2),h=b[0],u=t/h,u2=u*u,u3=u2*u,v=[1,2,3,4,5,6].map(j=>{const m0=(c[j]-a[j])/(a[0]+h)*h,m1=(d[j]-b[j])/(h+c[0])*h;return(2*u3-3*u2+1)*b[j]+(u3-2*u2+u)*m0+(3*u2-2*u3)*c[j]+(u3-u2)*m1});
+  const e=v3(v[0],v[1],v[2]),q=v3(v[3],v[4],v[5]);if(asp<1&&e.y>30){const k=Math.min(1,(e.y-30)/54);e.sub(q).multiplyScalar(1+k*k*(3-2*k)*.35).add(q)}/* en vertical se aleja más para que quepa el estadio */return{p:e,q,f:asp<1?58:46}}
+function toMando(){if(!auto)return;auto=false;const d=cur.p.clone().sub(cur.q);tw=null;cola=null;fin.uniforms.z.value=0;veil(techo());orb.t.copy(cur.q);orb.r=d.length();orb.yaw=Math.atan2(d.x,d.z);orb.pol=Math.max(.02,Math.min(1.55,Math.acos(d.y/orb.r)));ang='';ui()}
+function aSolo(){auto=true;sigue=false;ui();fly(2200)}
+function aExplorar(){sel=null;B=null;Z=null;autoT=0;auto=!calm;if(calm)aAngulo('Aérea');else ang='';if(mins!==OCASO)aHora(OCASO);etapa('explorar',calm?0:3200)}
 /* desplaza el punto que se mira, según hacia dónde apunta la cámara */
 function corre(dx,dy){const k=orb.r*.0014+.01,s=Math.sin(orb.yaw),c=Math.cos(orb.yaw);orb.t.x=Math.max(-75,Math.min(75,orb.t.x-(dx*c+dy*s)*k));orb.t.z=Math.max(-95,Math.min(95,orb.t.z+(dx*s-dy*c)*k))}
 const mover=()=>{if(!calm&&(mode==='explorar'||mode==='map'))sigue=dirty=true;else apply(pose())};
@@ -713,6 +719,9 @@ function frame(t){requestAnimationFrame(frame);if(document.hidden)return;
   if(tw){const dt=t-last;if(last&&dt>55&&dt<400)lento++;let k=Math.max(0,Math.min(1,(t-tw.t0)/tw.ms));const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,b=pose();
     if(tw.via){const s=1-Math.pow(1-k,1.9),u=k*k*(3-2*k)*.55+s*.45;tw.via[0].points[tw.via[0].points.length-1].copy(b.p);tw.via[1].points[tw.via[1].points.length-1].copy(b.q);apply({p:tw.via[0].getPoint(u),q:tw.via[1].getPoint(u),f:tw.a.f+(b.f-tw.a.f)*u})}else apply({p:tw.a.p.clone().lerp(b.p,e),q:tw.a.q.clone().lerp(b.q,e),f:tw.a.f+(b.f-tw.a.f)*e});fin.uniforms.z.value=Math.sin(Math.PI*e)*(tw.via?.034:.13);const T1=techo();veil(T1===1?(k>.5?1:Math.max(tw.v0,.1)):tw.v0+(T1-tw.v0)*Math.min(1,k*1.6));
     if(k>=1){tw=null;fin.uniforms.z.value=0;if(lento>10&&ao&&ao.enabled){ao.enabled=false;lento=0}else if(lento>14&&bloom.enabled){bloom.enabled=false;dpr=Math.min(dpr,1.25);resize()}if(cola){const f=cola;cola=null;f()}}}
+  /* la toma corre a todos los cuadros; en la portada arranca sola a los 5 segundos */
+  if(auto){const dt=t-last;autoT+=Math.min(dt,100)/1000;play(t/1000);if(!tw){apply(pose());if(dt>55&&dt<400&&++lento>30){lento=0;if(ao&&ao.enabled)ao.enabled=false;else if(bloom.enabled){bloom.enabled=false;dpr=Math.min(dpr,1.25);resize()}}}dirty=true}
+  if(mode==='hero'&&!calm&&!tw){if(!espera)espera=t;else if(t-espera>5000&&!$('ui').hidden)aExplorar()}
   if(sigue&&!tw){const b=pose(),k=1-Math.exp(-Math.min(60,t-last)/85);apply({p:cur.p.clone().lerp(b.p,k),q:cur.q.clone().lerp(b.q,k),f:cur.f+(b.f-cur.f)*k});if(cur.p.distanceTo(b.p)+cur.q.distanceTo(b.q)<.02)sigue=false}
   if(!calm&&t-last>30){if(mode==='hero'){reloj=t/1000;play(reloj);nubes.forEach((m,i)=>m.position.x=m.userData[0]+Math.sin(reloj*.05+i)*14);if(!tw)apply(pose());dirty=true}
     if(mode==='seat'||mode==='sector'||mode==='explorar'){play(t/1000);dirty=true}if(mode==='luz'){haz.material.uniforms.k.value=.85+Math.sin(t/420)*.15;dirty=true}}
@@ -738,9 +747,9 @@ $('carta').querySelector('button').onclick=()=>{if(car)pick(B,car.r,car.c)};
 
 /* ---------- Gestos ---------- */
 const pts=new Map();let moved=0,pd=0;
-const zoom=k=>{if(mode==='seat')look.fov=Math.max(16,Math.min(80,look.fov*k));else if(['map','block','luz','explorar'].includes(mode))orb.r=Math.max(mode==='explorar'?5:9,Math.min(420,orb.r*k));else if(mode==='sector')secZ=Math.max(.35,Math.min(1.35,secZ*k));else return;carta();if(!tw)mover()};
+const zoom=k=>{toMando();if(mode==='seat')look.fov=Math.max(16,Math.min(80,look.fov*k));else if(['map','block','luz','explorar'].includes(mode))orb.r=Math.max(mode==='explorar'?5:9,Math.min(420,orb.r*k));else if(mode==='sector')secZ=Math.max(.35,Math.min(1.35,secZ*k));else return;carta();if(!tw)mover()};
 let boton=0,mx=0,my=0;cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('pointerdown',e=>{boton=e.button===2||e.button===1||e.shiftKey?2:0;cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=pts.size===1?0:99;pd=0});
+cv.addEventListener('pointerdown',e=>{toMando();boton=e.button===2||e.button===1||e.shiftKey?2:0;cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=pts.size===1?0:99;pd=0});
 cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p){if(mode==='block'&&!tw&&e.pointerType==='mouse'){const s=cerca(e,false);cv.style.cursor=s?'pointer':'';clearTimeout(esp);if(!s)carta();else if(s!==car)esp=setTimeout(()=>mode==='block'&&!tw&&carta(B,s),90)}
     else if(mode==='sector'&&!tw&&e.pointerType==='mouse'){const b=toca(e);const q=b&&b.zone===Z?b:null;cv.style.cursor=q?'pointer':'';if(q!==pH){pH=q;paint()}}else cv.style.cursor='';return}
   const dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);if(tw)return;
@@ -762,7 +771,7 @@ function tap(e){if(mode==='hero')return aMapa();if(mode==='seat'||mode==='luz'||
 
 /* ---------- Etapas ---------- */
 let avT;const say=t=>{clearTimeout(avT);$('aviso').textContent=t||'';if(t)avT=setTimeout(()=>$('aviso').textContent='',5000)};
-function etapa(m,ms,luego){mode=m;sombras();pH=null;carta();if(m!=='luz')haz.visible=halo.visible=false;if(m!=='lounge'&&m!=='seat'&&!(m==='block'&&B&&B.cat==='palco'))ponSala(null);
+function etapa(m,ms,luego){mode=m;espera=0;if(m!=='explorar')auto=false;sombras();pH=null;carta();if(m!=='luz')haz.visible=halo.visible=false;if(m!=='lounge'&&m!=='seat'&&!(m==='block'&&B&&B.cat==='palco'))ponSala(null);
   nubes.forEach((q,i)=>q.visible=m==='hero'||i>10&&m!=='map'&&m!=='luz');paint();clearSeat();ui();ponPins();fly(ms,()=>{if(m==='hero')return;dirty=true;if(luego)luego()})}
 /* salida del túnel: del zacate, entre las tribunas llenas, hasta la toma aérea */
 const salidaP=[[-41,1.65,-2],[-24,1.9,-1],[-3,4.5,4],[13,17,27],[8,41,66],[-34,70,132]],salidaQ=[[10,7.5,-3],[34,10,-6],[30,12,-22],[4,8,-34],[-6,8,-26],[-16,14,-16]];let salida=0;
@@ -799,7 +808,7 @@ function ui(){const m=mode,T1={hero:'Tu lugar en la final',map:'Elegí tu locali
   $('tit').classList.toggle('chica',m==='seat'||m==='explorar');$('tit').classList.toggle('asiento',m==='seat');$('ui').classList.toggle('con-lado',m==='seat');
   if(T1!==tPrev){tPrev=T1;const h=$('tit');if(calm)h.textContent=T1;else{h.classList.add('sale');setTimeout(()=>{h.textContent=tPrev;h.classList.remove('sale')},360)}}
   const pr=B?CAT[B.cat].price:0,rg=Z?[...new Set(deZona().map(b=>CAT[b.cat].price))].sort((a,b)=>a-b):[];
-  $('sub').textContent=m==='hero'?'Saprissa vs. Cartaginés, domingo 3 de enero de 2027, 4:00 p.m.':m==='explorar'?(matchMedia('(hover:hover)').matches?'Arrastrá para girar, usá la rueda para acercarte y el botón derecho para desplazarte.':'Un dedo gira. Dos dedos acercan y desplazan.'):m==='block'?(B.libre?'Gradería de cemento, sin asientos numerados: te sentás donde haya campo al llegar. Tocá una grada para ver la cancha desde ahí.':real?'':'Las butacas amarillas están libres.'):m==='sector'?(matchMedia('(hover:hover)').matches?'':'Deslizá para recorrer la gradería.'):'';
+  $('sub').textContent=m==='hero'?'Saprissa vs. Cartaginés, domingo 3 de enero de 2027, 4:00 p.m.':m==='explorar'?auto?'Tocá la pantalla para manejar la cámara vos.':(matchMedia('(hover:hover)').matches?'Arrastrá para girar, usá la rueda para acercarte y el botón derecho para desplazarte.':'Un dedo gira. Dos dedos acercan y desplazan.'):m==='block'?(B.libre?'Gradería de cemento, sin asientos numerados: te sentás donde haya campo al llegar. Tocá una grada para ver la cancha desde ahí.':real?'':'Las butacas amarillas están libres.'):m==='sector'?(matchMedia('(hover:hover)').matches?'':'Deslizá para recorrer la gradería.'):'';
   $('n').textContent=n===1?'1 persona':n+' personas';$('cant').style.visibility=['map','sector','block'].includes(m)?'':'hidden';
   const g=[];if(['map','sector','block','seat','explorar'].includes(m)){const a=document.createElement('button');a.id='atras';a.setAttribute('aria-label','Volver');a.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';a.onclick=()=>{say('');m==='seat'?aBloque(B):m==='block'?aSector(Z):m==='map'?etapa('hero',2200):aMapa()};g.push(a)}
   if(m==='sector')g.push(et(Z,rg.length>1?fmt(rg[0])+' a '+fmt(rg[1]):fmt(rg[0])));
@@ -809,7 +818,7 @@ function ui(){const m=mode,T1={hero:'Tu lugar en la final',map:'Elegí tu locali
   $('miga').replaceChildren(...g);
   const A=[];
   if(m==='hero')A.push(btn('Recorrer el estadio',aExplorar,'osc'),btn('Elegir mi lugar',aMapa));
-  if(m==='explorar'){const h=document.createElement('div');h.className='hora ang';h.setAttribute('role','group');h.setAttribute('aria-label','Ángulos del estadio');Object.keys(ANG).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.setAttribute('aria-pressed',ang===k);b.onclick=()=>aAngulo(k);h.append(b)});A.push(h,btn('Elegir mi lugar',aMapa,'oro'))}
+  if(m==='explorar'){const h=document.createElement('div');h.className='hora ang';h.setAttribute('role','group');h.setAttribute('aria-label','Ángulos del estadio');if(!calm){const b=document.createElement('button');b.textContent='Automático';b.setAttribute('aria-pressed',auto);b.onclick=()=>auto?toMando():aSolo();h.append(b)}Object.keys(ANG).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.setAttribute('aria-pressed',!auto&&ang===k);b.onclick=()=>aAngulo(k);h.append(b)});A.push(h,btn('Elegir mi lugar',aMapa,'oro'))}
   if(m==='map')A.push(btn('Recorrer el estadio',aExplorar,'osc'),btn('Buscarme el mejor lugar',()=>best(blocks.filter(b=>b.cat!=='palco'))));
   if(m==='sector')A.push(btn('El mejor de '+Z,()=>best(deZona())));
   if(m==='block')A.push(btn(B.libre?'Ver desde el medio':'El mejor de este sector',()=>best([B])));
@@ -831,7 +840,7 @@ function entrada(){if(mode==='seat'){guarda();captura()}const c=CAT[sel.b.cat];$
 $('tk').onpointermove=e=>{if(calm||e.pointerType!=='mouse')return;$('boleto').style.setProperty('--ry',(e.clientX/innerWidth-.5)*22+'deg');$('boleto').style.setProperty('--rx',(.5-e.clientY/innerHeight)*18+'deg')};
 $('tk').onclick=e=>{if(e.target===$('tk'))$('tk').hidden=true};addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('tk').hidden)$('tk').hidden=true;else $('atras')?.click();return}
   const D={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!$('tk').hidden||/SELECT|INPUT/.test(e.target.tagName))return;
-  if(D){if(mode==='seat')anda(D[1],D[0]);else if(mode==='map'||mode==='explorar'){orb.yaw+=D[0]*.12;orb.pol=Math.max(.02,Math.min(mode==='explorar'?1.55:1.42,orb.pol-D[1]*.08));if(!tw)mover()}else return;e.preventDefault()}else if(e.key==='+'||e.key==='=')zoom(.88);else if(e.key==='-')zoom(1.14)});
+  if(D){toMando();if(mode==='seat')anda(D[1],D[0]);else if(mode==='map'||mode==='explorar'){orb.yaw+=D[0]*.12;orb.pol=Math.max(.02,Math.min(mode==='explorar'?1.55:1.42,orb.pol-D[1]*.08));if(!tw)mover()}else return;e.preventDefault()}else if(e.key==='+'||e.key==='=')zoom(.88);else if(e.key==='-')zoom(1.14)});
 $('cant').onclick=e=>{const d=+e.target.dataset.n;if(d){const v=n+d;n=Math.max(1,Math.min(5,v));if(v>5)say('La boletería permite hasta 5 boletos por compra.');ui()}};
 
 /* ---------- Ambiente sonoro, generado en el momento ---------- */
