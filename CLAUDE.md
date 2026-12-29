@@ -17,6 +17,8 @@ Three.js 0.160.0 y addons llegan por import map desde cdn.jsdelivr.net.
 
 ## Cómo está armado index.html
 - `CAT`: localidades y precios. `blocks`: sectores con sus butacas. `stands`: graderías. Unidades en metros; x = este, z = sur, centro de la cancha en 0,0.
+- Sectores: `LETRAS` da la letra oficial de cada uno (`b.l`, lo que ve la gente); `b.n` es el número interno de la clave (`sombra-oeste-7`). Sombra Este son dos zonas: `Sombra Este nivel 1` y `nivel 2`. El Club Morado tiene Platea 1, Platea 2 (324 butacas, dato publicado) y Barra (`b.barra`, banquillos).
+- `ojo()` es la altura de los ojos: más alta en la Barra. Si se agrega algo cerca de una tribuna, revisar que no tape la cancha.
 - Etapas (`mode`): load, hero, map, sector, block, lounge (solo palcos), seat, luz. `etapa()` cambia de una a otra, `pose()` da la cámara de cada una y `fly()` anima.
 - `pick()` elige asientos juntos; `run()` busca lugares seguidos; `best()` el mejor lugar.
 - `carta()` dibuja la vista previa de una butaca; `entrada()` el boleto; `aLuz()` el rayo final.
@@ -36,7 +38,8 @@ Three.js 0.160.0 y addons llegan por import map desde cdn.jsdelivr.net.
 
 ## Qué es real y qué no
 - Reales: precios anunciados para la final del 3 de enero de 2027 y distribución general del mapa oficial.
-- Simulado: disponibilidad. Calles, río y plantas de edificios mapeados: de OpenStreetMap. `vecinos` y `lotes` (bodegas, clínica, lote y parqueos junto al estadio) se ubicaron con fotos aéreas. Las casas entre calles, sus alturas y colores son inventados. Graderías, techos y fachada se modelaron viendo fotos públicas. Aproximado: medidas, numeración, sombra y qué sectores son preferenciales. Inventado: interior de los palcos.
+- Letras y zonas preferenciales: del mapa de localidades de eTicket de 2022; confirmar que sigan iguales. La Barra del Club Morado tiene 72 lugares en el modelo; EcuRed da 165.
+- Simulado: disponibilidad. Calles, río y plantas de edificios mapeados: de OpenStreetMap. `vecinos` y `lotes` (bodegas, clínica, lote y parqueos junto al estadio) se ubicaron con fotos aéreas. Las casas entre calles, sus alturas y colores son inventados. Graderías, techos y fachada se modelaron viendo fotos públicas. Aproximado: medidas, numeración de filas y asientos, y sombra. Inventado: interior de los palcos.
 
 ## Reglas
 - Escudos: se usan los de Saprissa y Cartaginés (`escudos/`). El dueño del proyecto indicó el 28 de diciembre de 2026 que tiene permiso de UNAFUT. No agregar otros logos sin permiso.

@@ -16,7 +16,8 @@ En esta carpeta: `python3 -m http.server 8000`, y abrir http://localhost:8000/ej
 
 ## Qué intercambian
 - Boletería -> mapa: `ocupados` como [bloque, fila, asiento] y `precios` por localidad.
-- Mapa -> boletería: bloque, fila, asientos, precio y total al tocar "Agregar al carrito".
+- Las claves de bloque llegan en `alCargar`. Ejemplos: `sombra-oeste-7`, `sombra-este-nivel-2-4`, `club-morado-3` (Barra).
+- Mapa -> boletería: bloque, sector (letra visible), fila, asientos, precio y total al tocar "Agregar al carrito".
 - El cobro, la reserva y la validación final siguen siendo de la boletería. No confiar en el precio que devuelve el mapa.
 
 ## Lo que falta del club
