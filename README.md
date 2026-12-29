@@ -6,6 +6,8 @@
 - `texturas/`: fotos de materiales. También va junto a `index.html`.
 - `cueva-embed.js`: lo que la boletería agrega a su página.
 - `ejemplo.html`: página anfitriona de prueba, con un carrito de mentira.
+- `prueba-boleteria.html`: prueba de la entrada por el túnel desde un botón de boletería.
+- `INTEGRACION.md`: instrucciones para el sitio oficial.
 
 ## Probarlo
 En esta carpeta: `python3 -m http.server 8000`, y abrir http://localhost:8000/ejemplo.html

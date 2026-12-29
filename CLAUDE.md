@@ -8,7 +8,9 @@ Responder en español de Costa Rica (voseo). Los textos de la interfaz también 
 - `tibas.js`: datos de OpenStreetMap (calles, edificios, ríos, zonas verdes y parqueos) en metros, con la cancha en 0,0 y girados para alinearla. Licencia ODbL: no quitar el crédito visible.
 - `texturas/`: fotos de zacate, asfalto, concreto, lámina y terreno, reducidas a 512 px (Poly Haven, CC0). Los archivos `-relieve` solo se bajan en pantallas anchas.
 - `cueva-embed.js`: cargador para la página anfitriona (iframe + postMessage).
-- `ejemplo.html`: página anfitriona de prueba.
+- `ejemplo.html`: página anfitriona de prueba, con el mapa incrustado.
+- `prueba-boleteria.html`: club inventado con botones de boletería que abren el mapa por el túnel. No copiar ahí el diseño ni la marca del sitio oficial.
+- `INTEGRACION.md`: instrucciones para quien administra saprissa.com (Webflow).
 - `escudos/`: escudos de los dos equipos, en PNG de 320 px (fuente: FootyLogos.com).
 - `README.md`: guía de integración.
 
@@ -36,6 +38,8 @@ Three.js 0.160.0 y addons llegan por import map desde cdn.jsdelivr.net.
 - Se dibuja solo cuando `dirty` es true. Si los vuelos van lentos, se apaga el bloom y baja la resolución.
 
 ## Integración
+- `Cueva.montar()` incrusta el mapa. `Cueva.boleteria()` lo abre a pantalla completa desde los enlaces de boletería: túnel (sombreador WebGL en un hilo aparte), destello y vuelo de salida. El sitio del club no se modifica.
+- Con `?entrada=tunel` el mapa se prepara oculto, avisa `cueva:preparado` y espera `cueva:entrar`; `entrarTunel()` hace el vuelo con `salidaP` y `salidaQ`. Si algo falla, la persona siempre tiene que poder llegar a la boletería.
 - Entra: `cueva:precios` y `cueva:disponibilidad` ([bloque, fila, asiento]). Sale: `cueva:listo` y `cueva:seleccion`.
 - `PERMITIDOS` limita qué dominios pueden incrustarlo. No relajar la revisión de `origin` y `source`.
 - El precio que devuelve el mapa es informativo: la boletería debe validarlo.

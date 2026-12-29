@@ -173,6 +173,7 @@ const nomS=b=>b.cat==='club'?b.l:(b.cat==='palco'?'Palco ':'Sector ')+b.l,esSomb
 /* ---------- Integración: la página anfitriona manda disponibilidad y precios, y recibe la selección ---------- */
 const PERMITIDOS=['https://boleteriamorada.com','https://www.boleteriamorada.com','https://www.saprissa.com','https://saprissa.com'];
 const host=(()=>{if(parent===window)return null;try{const o=new URL(document.referrer).origin;return PERMITIDOS.includes(o)||(o===location.origin&&o!=='null')?o:null}catch(e){return null}})();
+const porTunel=!!host&&new URLSearchParams(location.search).get('entrada')==='tunel';/* abierto desde el botón de boletería: ver Cueva.boleteria() */
 let real=false;
 const clave=b=>b.zone.toLowerCase().replace(/ /g,'-')+'-'+b.n, porClave=Object.fromEntries(blocks.map(b=>[clave(b),b]));
 const avisar=(tipo,d={})=>{if(host)parent.postMessage({tipo:'cueva:'+tipo,...d},host)};
@@ -681,11 +682,13 @@ function mueve(){const w=innerWidth,h=innerHeight,u=[];for(const t of pins){cons
 /* ---------- Bucle ---------- */
 let last=0,arm=calm?1:0,t0=0,lento=0;
 function frame(t){requestAnimationFrame(frame);if(document.hidden)return;
+  if(mode==='load'&&porTunel&&!calm){/* detrás del túnel: se prepara todo y se espera la orden de salir */
+    if(salida<3){salida++;pase.scene=scene;if(ao)ao.enabled=true;const c=salidaP[0],q=salidaQ[0];apply({p:v3(...c),q:v3(...q),f:74});pinta();if(salida===3){avisar('preparado');setTimeout(entrarTunel,15000)}}return}
   if(mode==='load'){if(!t0)t0=t;arm=calm?1:Math.min(1,(t-t0)/2300);const a=-.42-(1-arm)*1.2;cam.position.set(Math.sin(a)*(asp<1?330:215),95,Math.cos(a)*(asp<1?330:215));cam.lookAt(0,8,0);cam.fov=38;cam.updateProjectionMatrix();
     const g=trazo.geometry;g.setDrawRange(0,Math.floor(g.attributes.position.count/2*arm)*2);pase.scene=plano;if(ao)ao.enabled=false;comp.render();if(arm>=1&&!cola){cola=1;setTimeout(()=>{$('velo').classList.add('on');setTimeout(()=>{cola=null;pase.scene=scene;if(ao)ao.enabled=true;entrar()},calm?0:850)},calm?0:300)}return}
   if(tiempo){const k=Math.min(1,(t-tiempo.t0)/tiempo.ms);mins=tiempo.a+(tiempo.b-tiempo.a)*Math.max(0,k);light();if(k>=1)tiempo=null}
   if(tw){const dt=t-last;if(last&&dt>55&&dt<400)lento++;let k=Math.max(0,Math.min(1,(t-tw.t0)/tw.ms));const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,b=pose();
-    apply({p:tw.a.p.clone().lerp(b.p,e),q:tw.a.q.clone().lerp(b.q,e),f:tw.a.f+(b.f-tw.a.f)*e});fin.uniforms.z.value=Math.sin(Math.PI*e)*.13;const T1=techo();veil(T1===1?(k>.5?1:Math.max(tw.v0,.1)):tw.v0+(T1-tw.v0)*Math.min(1,k*1.6));
+    if(tw.via){const s=1-Math.pow(1-k,1.9),u=k*k*(3-2*k)*.55+s*.45;tw.via[0].points[tw.via[0].points.length-1].copy(b.p);tw.via[1].points[tw.via[1].points.length-1].copy(b.q);apply({p:tw.via[0].getPoint(u),q:tw.via[1].getPoint(u),f:tw.a.f+(b.f-tw.a.f)*u})}else apply({p:tw.a.p.clone().lerp(b.p,e),q:tw.a.q.clone().lerp(b.q,e),f:tw.a.f+(b.f-tw.a.f)*e});fin.uniforms.z.value=Math.sin(Math.PI*e)*(tw.via?.034:.13);const T1=techo();veil(T1===1?(k>.5?1:Math.max(tw.v0,.1)):tw.v0+(T1-tw.v0)*Math.min(1,k*1.6));
     if(k>=1){tw=null;fin.uniforms.z.value=0;if(lento>10&&ao&&ao.enabled){ao.enabled=false;lento=0}else if(lento>14&&bloom.enabled){bloom.enabled=false;dpr=Math.min(dpr,1.25);resize()}if(cola){const f=cola;cola=null;f()}}}
   if(!calm&&t-last>30){if(mode==='hero'){reloj=t/1000;play(reloj);nubes.forEach((m,i)=>m.position.x=m.userData[0]+Math.sin(reloj*.05+i)*14);if(!tw)apply(pose());dirty=true}
     if(mode==='seat'||mode==='sector'){play(t/1000);dirty=true}if(mode==='luz'){haz.material.uniforms.k.value=.85+Math.sin(t/420)*.15;dirty=true}}
@@ -731,6 +734,11 @@ function tap(e){if(mode==='hero')return aMapa();if(mode==='seat'||mode==='luz')r
 let avT;const say=t=>{clearTimeout(avT);$('aviso').textContent=t||'';if(t)avT=setTimeout(()=>$('aviso').textContent='',5000)};
 function etapa(m,ms,luego){mode=m;sombras();pH=null;carta();if(m!=='luz')haz.visible=halo.visible=false;if(m!=='lounge'&&m!=='seat'&&!(m==='block'&&B&&B.cat==='palco'))ponSala(null);
   nubes.forEach((q,i)=>q.visible=m==='hero'||i>10&&m!=='map'&&m!=='luz');paint();clearSeat();ui();ponPins();fly(ms,()=>{if(m==='hero')return;dirty=true;if(luego)luego()})}
+/* salida del túnel: del zacate, entre las tribunas llenas, hasta la toma aérea */
+const salidaP=[[-41,1.65,-2],[-24,1.9,-1],[-3,4.5,4],[13,17,27],[8,41,66],[-34,70,132]],salidaQ=[[10,7.5,-3],[34,10,-6],[30,12,-22],[4,8,-34],[-6,8,-26],[-16,14,-16]];let salida=0;
+function entrarTunel(){if(mode!=='load')return;$('msg').textContent='';clearTimeout(window.aviso3d);$('velo').classList.remove('on');mode='hero';sombras();light();etapa('hero',5200);const f=pose(),c=(l,u)=>new T.CatmullRomCurve3([...l.map(q=>v3(...q)),u.clone()],false,'centripetal');
+  tw={a:{p:v3(...salidaP[0]),q:v3(...salidaQ[0]),f:74},v0:1,t0:performance.now(),ms:5200,via:[c(salidaP,f.p),c(salidaQ,f.q)]};setTimeout(()=>$('ui').hidden=false,3600)}
+addEventListener('message',e=>{if(host&&e.origin===host&&e.source===parent&&e.data&&e.data.tipo==='cueva:entrar')entrarTunel()});
 function entrar(){$('ui').hidden=false;$('msg').textContent='';clearTimeout(window.aviso3d);mode='hero';apply(pose());cur=pose();cur.p.y+=calm?0:60;etapa('hero',2600);$('velo').classList.remove('on')}
 function aMapa(){sel=null;B=null;Z=null;orb.yaw=0;orb.pol=.3;orb.t.set(0,2,asp<1?14:5);orb.r=rad();etapa('map',2300);nubes.forEach((q,i)=>q.visible=i<11);if(mins!==OCASO)aHora(OCASO);setTimeout(()=>{if(mode!=='hero')nubes.forEach(q=>q.visible=false),dirty=true},1500)}
 function aSector(z){Z=z;B=null;sel=null;pan=0;if(mins!==OCASO)aHora(OCASO);etapa('sector',1900)}
@@ -779,7 +787,7 @@ function captura(){if(tw){tw=null;cola=null;fin.uniforms.z.value=0;veil(techo())
 function guarda(){if(mode!=='seat')return;const{b,r,c,k}=sel;if(saved.some(s=>s.b===b.id&&s.r===r&&s.c===c))return;const g=captura(),t=document.createElement('canvas');t.width=200;t.height=126;t.getContext('2d').drawImage(g,134,0,571,360,0,0,200,126);saved.unshift({b:b.id,r,c,k,img:t.toDataURL('image/jpeg',.75)});saved.length=Math.min(saved.length,4)}
 function entrada(){if(mode==='seat'){guarda();captura()}const c=CAT[sel.b.cat];$('tkT').textContent='Tu entrada';$('tkI').src=foto;
   $('tkD').innerHTML=[['Localidad',c.name],[sel.b.cat==='palco'?'Palco':sel.b.cat==='club'?'Zona':'Sector',sel.b.l],['Fila',row(sel.r)],[sel.k>1?'Asientos':'Asiento',sel.k>1?(sel.c+1)+(sel.k===2?' y ':' a ')+(sel.c+sel.k):sel.c+1],['Total',fmt(c.price*sel.k)]].map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('');
-  const ok=btn(host?'Agregar al carrito':'Ver mi lugar en el estadio',()=>{if(host)avisar('seleccion',datos());aLuz()},'oro');
+  const ok=btn(porTunel?'Continuar a la boletería':host?'Agregar al carrito':'Ver mi lugar en el estadio',()=>{if(host)avisar('seleccion',datos());aLuz()},'oro');
   $('tkA').replaceChildren(btn('Volver',()=>$('tk').hidden=true,'osc'),...(host?[]:[enlace()]),ok);$('tk').hidden=false;const b=$('boleto');b.style.animation='none';b.offsetWidth;b.style.animation='';ok.focus({preventScroll:true})}
 $('tk').onpointermove=e=>{if(calm||e.pointerType!=='mouse')return;$('boleto').style.setProperty('--ry',(e.clientX/innerWidth-.5)*22+'deg');$('boleto').style.setProperty('--rx',(.5-e.clientY/innerHeight)*18+'deg')};
 $('tk').onclick=e=>{if(e.target===$('tk'))$('tk').hidden=true};addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('tk').hidden)$('tk').hidden=true;else $('atras')?.click()}});
@@ -800,6 +808,7 @@ addEventListener('message',e=>{if(!host||e.origin!==host||e.source!==parent||!e.
   if(mode!=='load'){paint();ui();ponPins()}});
 
 light();paint();resize();addEventListener('resize',resize);$('velo').classList.remove('on');requestAnimationFrame(frame);
+if(porTunel&&calm)setTimeout(()=>avisar('preparado'),300);
 avisar('listo',{bloques:blocks.map(b=>({clave:clave(b),localidad:b.cat,filas:b.rows,asientos:b.cols}))});
 };
 const start=d=>{if(d){n=d.n||2;saved=d.saved||[]}boot()};
